@@ -1,159 +1,3 @@
-[2026-12-02 14:20:44]       'content-length': '247',
-[2026-12-02 14:20:44]       'content-type': 'text/html; charset=UTF-8',
-[2026-12-02 14:20:44]       date: 'Wed, 02 Dec 2026 12:21:38 GMT',
-[2026-12-02 14:20:44]       expires: 'Mon, 01 Jan 1990 00:00:00 GMT',
-[2026-12-02 14:20:44]       pragma: 'no-cache',
-[2026-12-02 14:20:44]       server: 'UploadServer',
-[2026-12-02 14:20:44]       vary: 'Origin, X-Origin',
-[2026-12-02 14:20:44]       'x-goog-gcs-base-ts': '1a236b40a1b',
-[2026-12-02 14:20:44]       'x-guploader-uploadid': 'AFy3sg1vDP_I3esMNKXEep4jK_50t2nL5O9x934jKtOP9R6csrr5o6GxFLzwSwJs_YQVeTzPUXKcsinfRw5J8xKXqDcPvOVlluKoPZqFdkKgEsA'
-[2026-12-02 14:20:44]     },
-[2026-12-02 14:20:44]     status: 404,
-[2026-12-02 14:20:44]     statusText: 'Not Found',
-[2026-12-02 14:20:44]     request: {
-[2026-12-02 14:20:44]       responseURL: 'https://storage.googleapis.com/upload/storage/v1/b/cb-deliverables.appspot.com/o?name=submissions%2Femail_submission%2F1796214099674_IMG-20260126-WA0009.jpg&uploadType=resumable'
-[2026-12-02 14:20:44]     }
-[2026-12-02 14:20:44]   },
-[2026-12-02 14:20:44]   error: undefined,
-[2026-12-02 14:20:44]   status: 404,
-[2026-12-02 14:20:44]   Symbol(gaxios-gaxios-error): '6.7.1'
-[2026-12-02 14:20:44] }
-[2026-12-02 14:20:44] Failed to process attachment IMG-20261024-WA0006.jpg: GaxiosError: {
-[2026-12-02 14:20:44]   "error": {
-[2026-12-02 14:20:44]     "code": 404,
-[2026-12-02 14:20:44]     "message": "The specified bucket does not exist.",
-[2026-12-02 14:20:44]     "errors": [
-[2026-12-02 14:20:44]       {
-[2026-12-02 14:20:44]         "message": "The specified bucket does not exist.",
-[2026-12-02 14:20:44]         "domain": "global",
-[2026-12-02 14:20:44]         "reason": "notFound"
-[2026-12-02 14:20:44]       }
-[2026-12-02 14:20:44]     ]
-[2026-12-02 14:20:44]   }
-[2026-12-02 14:20:44] }
-[2026-12-02 14:20:44] System.Management.Automation.RemoteException
-[2026-12-02 14:20:44]     at Gaxios._request (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\gaxios\build\src\gaxios.js:142:23)
-[2026-12-02 14:20:44]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
-[2026-12-02 14:20:44]     at async JWT.requestAsync (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\google-auth-library\build\src\auth\oauth2client.js:429:18)
-[2026-12-02 14:20:44]     at async Upload.makeRequest (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\@google-cloud\storage\build\cjs\src\resumable-upload.js:824:21)
-[2026-12-02 14:20:44]     at async uri.retries (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\@google-cloud\storage\build\cjs\src\resumable-upload.js:461:29)
-[2026-12-02 14:20:44]     at async Upload.createURIAsync (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\@google-cloud\storage\build\cjs\src\resumable-upload.js:458:21) {
-[2026-12-02 14:20:44]   config: {
-[2026-12-02 14:20:44]     method: 'POST',
-[2026-12-02 14:20:44]     url: 'https://storage.googleapis.com/upload/storage/v1/b/cb-deliverables.appspot.com/o?name=submissions%2Femail_submission%2F1796214100183_IMG-20261024-WA0006.jpg&uploadType=resumable',
-[2026-12-02 14:20:44]     params: {
-[2026-12-02 14:20:44]       name: 'submissions/email_submission/1796214100183_IMG-20261024-WA0006.jpg',
-[2026-12-02 14:20:44]       uploadType: 'resumable'
-[2026-12-02 14:20:44]     },
-[2026-12-02 14:20:44]     data: {},
-[2026-12-02 14:20:44]     headers: {
-[2026-12-02 14:20:44]       'User-Agent': 'gcloud-node-storage/7.19.0 google-api-nodejs-client/9.15.1',
-[2026-12-02 14:20:44]       'x-goog-api-client': 'gl-node/24.14.1 gccl/7.19.0-CJS gccl-invocation-id/ad1da0be-f04b-4aba-ab87-2636f24923c9',
-[2026-12-02 14:20:44]       'X-Upload-Content-Type': 'image/jpeg',
-[2026-12-02 14:20:44]       Authorization: '<<REDACTED> - See `errorRedactor` option in `gaxios` for configuration>.',
-[2026-12-02 14:20:44]       'Content-Type': 'application/json'
-[2026-12-02 14:20:44]     },
-[2026-12-02 14:20:44]     validateStatus: [Function (anonymous)],
-[2026-12-02 14:20:44]     paramsSerializer: [Function: paramsSerializer],
-[2026-12-02 14:20:44]     body: '{}',
-[2026-12-02 14:20:44]     responseType: 'unknown',
-[2026-12-02 14:20:44]     errorRedactor: [Function: defaultErrorRedactor]
-[2026-12-02 14:20:44]   },
-[2026-12-02 14:20:44]   response: {
-[2026-12-02 14:20:44]     config: {
-[2026-12-02 14:20:44]       method: 'POST',
-[2026-12-02 14:20:44]       url: 'https://storage.googleapis.com/upload/storage/v1/b/cb-deliverables.appspot.com/o?name=submissions%2Femail_submission%2F1796214100183_IMG-20261024-WA0006.jpg&uploadType=resumable',
-[2026-12-02 14:20:44]       params: [Object],
-[2026-12-02 14:20:44]       data: {},
-[2026-12-02 14:20:44]       headers: [Object],
-[2026-12-02 14:20:44]       validateStatus: [Function (anonymous)],
-[2026-12-02 14:20:44]       paramsSerializer: [Function: paramsSerializer],
-[2026-12-02 14:20:44]       body: '{}',
-[2026-12-02 14:20:44]       responseType: 'unknown',
-[2026-12-02 14:20:44]       errorRedactor: [Function: defaultErrorRedactor]
-[2026-12-02 14:20:44]     },
-[2026-12-02 14:20:44]     data: '{\n' +
-[2026-12-02 14:20:44]       '  "error": {\n' +
-[2026-12-02 14:20:44]       '    "code": 404,\n' +
-[2026-12-02 14:20:44]       '    "message": "The specified bucket does not exist.",\n' +
-[2026-12-02 14:20:44]       '    "errors": [\n' +
-[2026-12-02 14:20:44]       '      {\n' +
-[2026-12-02 14:20:44]       '        "message": "The specified bucket does not exist.",\n' +
-[2026-12-02 14:20:44]       '        "domain": "global",\n' +
-[2026-12-02 14:20:44]       '        "reason": "notFound"\n' +
-[2026-12-02 14:20:44]       '      }\n' +
-[2026-12-02 14:20:44]       '    ]\n' +
-[2026-12-02 14:20:44]       '  }\n' +
-[2026-12-02 14:20:44]       '}\n',
-[2026-12-02 14:20:44]     headers: {
-[2026-12-02 14:20:44]       'alt-svc': 'h3=":443"; ma=2592000,h3-29=":443"; ma=2592000',
-[2026-12-02 14:20:44]       'cache-control': 'no-cache, no-store, max-age=0, must-revalidate',
-[2026-12-02 14:20:44]       'content-length': '247',
-[2026-12-02 14:20:44]       'content-type': 'text/html; charset=UTF-8',
-[2026-12-02 14:20:44]       date: 'Wed, 02 Dec 2026 12:21:38 GMT',
-[2026-12-02 14:20:44]       expires: 'Mon, 01 Jan 1990 00:00:00 GMT',
-[2026-12-02 14:20:44]       pragma: 'no-cache',
-[2026-12-02 14:20:44]       server: 'UploadServer',
-[2026-12-02 14:20:44]       vary: 'Origin, X-Origin',
-[2026-12-02 14:20:44]       'x-goog-gcs-base-ts': '1a236b40bf0',
-[2026-12-02 14:20:44]       'x-guploader-uploadid': 'AFy3sg2alVmGfcT3dsOoI4z7reSqPdr6w4dl_PF44lcbh2LZkHJvrm1_vRDoLALuzF7kLMJXhnt6CEnTNX9fuCzskyl98TrhP9m28fxg7R2CPA'
-[2026-12-02 14:20:44]     },
-[2026-12-02 14:20:44]     status: 404,
-[2026-12-02 14:20:44]     statusText: 'Not Found',
-[2026-12-02 14:20:44]     request: {
-[2026-12-02 14:20:44]       responseURL: 'https://storage.googleapis.com/upload/storage/v1/b/cb-deliverables.appspot.com/o?name=submissions%2Femail_submission%2F1796214100183_IMG-20261024-WA0006.jpg&uploadType=resumable'
-[2026-12-02 14:20:44]     }
-[2026-12-02 14:20:44]   },
-[2026-12-02 14:20:44]   error: undefined,
-[2026-12-02 14:20:44]   status: 404,
-[2026-12-02 14:20:44]   Symbol(gaxios-gaxios-error): '6.7.1'
-[2026-12-02 14:20:44] }
-[2026-12-02 14:20:44] Failed to process attachment LETTER TO STEVE BIKO BY JARO ATTORNEY AND HOSPITAL RESPONSE.pdf: GaxiosError: {
-[2026-12-02 14:20:44]   "error": {
-[2026-12-02 14:20:44]     "code": 404,
-[2026-12-02 14:20:44]     "message": "The specified bucket does not exist.",
-[2026-12-02 14:20:44]     "errors": [
-[2026-12-02 14:20:44]       {
-[2026-12-02 14:20:44]         "message": "The specified bucket does not exist.",
-[2026-12-02 14:20:44]         "domain": "global",
-[2026-12-02 14:20:44]         "reason": "notFound"
-[2026-12-02 14:20:44]       }
-[2026-12-02 14:20:44]     ]
-[2026-12-02 14:20:44]   }
-[2026-12-02 14:20:44] }
-[2026-12-02 14:20:44] System.Management.Automation.RemoteException
-[2026-12-02 14:20:44]     at Gaxios._request (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\gaxios\build\src\gaxios.js:142:23)
-[2026-12-02 14:20:44]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
-[2026-12-02 14:20:44]     at async JWT.requestAsync (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\google-auth-library\build\src\auth\oauth2client.js:429:18)
-[2026-12-02 14:20:44]     at async Upload.makeRequest (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\@google-cloud\storage\build\cjs\src\resumable-upload.js:824:21)
-[2026-12-02 14:20:44]     at async uri.retries (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\@google-cloud\storage\build\cjs\src\resumable-upload.js:461:29)
-[2026-12-02 14:20:44]     at async Upload.createURIAsync (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\@google-cloud\storage\build\cjs\src\resumable-upload.js:458:21) {
-[2026-12-02 14:20:44]   config: {
-[2026-12-02 14:20:44]     method: 'POST',
-[2026-12-02 14:20:44]     url: 'https://storage.googleapis.com/upload/storage/v1/b/cb-deliverables.appspot.com/o?name=submissions%2Femail_submission%2F1796214100652_LETTERTOSTEVEBIKOBYJAROATTORNEYANDHOSPITALRESPONSE.pdf&uploadType=resumable',
-[2026-12-02 14:20:44]     params: {
-[2026-12-02 14:20:44]       name: 'submissions/email_submission/1796214100652_LETTERTOSTEVEBIKOBYJAROATTORNEYANDHOSPITALRESPONSE.pdf',
-[2026-12-02 14:20:44]       uploadType: 'resumable'
-[2026-12-02 14:20:44]     },
-[2026-12-02 14:20:44]     data: {},
-[2026-12-02 14:20:44]     headers: {
-[2026-12-02 14:20:44]       'User-Agent': 'gcloud-node-storage/7.19.0 google-api-nodejs-client/9.15.1',
-[2026-12-02 14:20:44]       'x-goog-api-client': 'gl-node/24.14.1 gccl/7.19.0-CJS gccl-invocation-id/1fdd3ad2-8223-42f8-bb75-0e7c2910f59f',
-[2026-12-02 14:20:44]       'X-Upload-Content-Type': 'application/pdf',
-[2026-12-02 14:20:44]       Authorization: '<<REDACTED> - See `errorRedactor` option in `gaxios` for configuration>.',
-[2026-12-02 14:20:44]       'Content-Type': 'application/json'
-[2026-12-02 14:20:44]     },
-[2026-12-02 14:20:44]     validateStatus: [Function (anonymous)],
-[2026-12-02 14:20:44]     paramsSerializer: [Function: paramsSerializer],
-[2026-12-02 14:20:44]     body: '{}',
-[2026-12-02 14:20:44]     responseType: 'unknown',
-[2026-12-02 14:20:44]     errorRedactor: [Function: defaultErrorRedactor]
-[2026-12-02 14:20:44]   },
-[2026-12-02 14:20:44]   response: {
-[2026-12-02 14:20:44]     config: {
-[2026-12-02 14:20:44]       method: 'POST',
-[2026-12-02 14:20:44]       url: 'https://storage.googleapis.com/upload/storage/v1/b/cb-deliverables.appspot.com/o?name=submissions%2Femail_submission%2F1796214100652_LETTERTOSTEVEBIKOBYJAROATTORNEYANDHOSPITALRESPONSE.pdf&uploadType=resumable',
-[2026-12-02 14:20:44]       params: [Object],
 [2026-12-02 14:20:44]       data: {},
 [2026-12-02 14:20:44]       headers: [Object],
 [2026-12-02 14:20:44]       validateStatus: [Function (anonymous)],
@@ -549,3 +393,163 @@
 [2026-12-02 14:50:44] 
 [2026-12-02 14:50:44] Microsoft Graph email import cycle completed successfully.
 [2026-12-02 14:50:44] Changes detected. Syncing...
+[2026-12-02 14:50:44] [main d3b01aa] auto-sync: 2026-12-02 14:53
+[2026-12-02 14:50:44]  1 file changed, 156 insertions(+), 739 deletions(-)
+[2026-12-02 14:50:44] To https://github.com/carteblanchetv/carp-dashboard.git
+[2026-12-02 14:50:44]    56d8e0f..d3b01aa  main -> main
+[2026-12-02 14:50:44] Sync complete.
+[2026-12-02 15:20:44] Running Microsoft Graph Email Importer...
+[2026-12-02 15:20:44] Starting Graph API Email Importer... Mode: LIVE
+[2026-12-02 15:20:44] Fetching messages from Microsoft Graph...
+[2026-12-02 15:20:44] Fetching messages from Microsoft Graph...
+[2026-12-02 15:20:44] Fetching messages from Microsoft Graph...
+[2026-12-02 15:20:44] Found 106 email(s) since 1 May 2026 to check.
+[2026-12-02 15:20:44] Skipping backend spam/quarantine email: "Spam to Recipient" from quarantine@e-purifier.com <quarantine@e-purifier.com>
+[2026-12-02 15:20:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-11-29T17:28:03Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Story Submission: FT Shop.co.za GÇô Concerns Over Customer Treatment and Possible Pattern of Complaints" from Naseeba Desai <naseebadesai@gmail.com> (received: 2026-11-29T18:04:42Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-11-29T19:14:49Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-11-29T19:18:56Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-11-29T19:19:17Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-11-29T19:20:30Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-11-29T19:21:23Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-11-29T19:33:12Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-11-29T19:33:15Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-11-29T22:09:32Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-11-29T22:09:33Z)
+[2026-12-02 15:20:44] Skipping duplicate: "EVENT ANNOUNCEMENT - I LOVE CY LIVE MUSIC PARK FESTIVAL" from Nadia Hearn <pressrelease@faselis.com> (received: 2026-11-30T05:32:23Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-11-30T05:55:50Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-11-30T06:31:27Z)
+[2026-12-02 15:20:44] Skipping duplicate: "URGENT APPEAL FOR INTERVENTION: Uilenkraalsmond Resort's Sudden Enforcement of a 50-Year-Old Dog Ban GÇô Animal Welfare and Residents' Rights at Stake Date: 30 November 2026 Dear Sir/Madam, I am writing to bring to your urgent attention a situation at Ui..." from Dee White <dwpasclassic@gmail.com> (received: 2026-11-30T08:22:26Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Hai Robotics Secures Its 100th Warehouse Automation Project in EMEA" from Katja Timm <delivery@agilitypr.delivery> (received: 2026-11-30T09:01:31Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Need help. " from jacques de villiers <jacquesdevilliers5@gmail.com> (received: 2026-11-30T09:35:10Z)
+[2026-12-02 15:20:44] Skipping backend spam/quarantine email: "Quarantine Message Notification" from e-Purifier Support <Postmaster@e-Purifier.com>
+[2026-12-02 15:20:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-11-30T10:54:06Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-11-30T11:06:58Z)
+[2026-12-02 15:20:44] Skipping backend spam/quarantine email: "Phishing to Recipient" from quarantine@e-purifier.com <quarantine@e-purifier.com>
+[2026-12-02 15:20:44] Skipping duplicate: "Give_the_Gift_Someone_Is_Dying_to_Get_This_December" from Nadia Turner <media@wcbs.org.za> (received: 2026-11-30T11:28:50Z)
+[2026-12-02 15:20:44] Skipping duplicate: "LEANDRA RHODE shared the folder "N1 City Hospital Photos" with you" from LEANDRA RHODE <outlook_062E734AF75F3616@outlook.com> (received: 2026-11-30T12:18:55Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-11-30T13:52:41Z)
+[2026-12-02 15:20:44] Skipping backend spam/quarantine email: "Quarantine Message Notification" from e-Purifier Support <Postmaster@e-Purifier.com>
+[2026-12-02 15:20:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-11-30T15:06:44Z)
+[2026-12-02 15:20:44] Skipping backend spam/quarantine email: "Spam to Recipient" from quarantine@e-purifier.com <quarantine@e-purifier.com>
+[2026-12-02 15:20:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-01T05:56:17Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Fwd: Re Wrong death certificate provide by home affairs-á" from Jerome Abbott <jerome19611229@gmail.com> (received: 2026-12-01T06:01:27Z)
+[2026-12-02 15:20:44] Skipping backend spam/quarantine email: "Quarantine Message Notification" from e-Purifier Support <Postmaster@e-Purifier.com>
+[2026-12-02 15:20:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-01T06:38:22Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Urgent Escalation GÇô Outstanding Trust Matters" from Rebecca Louise Townsend <RebeccaT@galbraithrushby.co.za> (received: 2026-12-01T06:49:44Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Fwd: Operations and Supply Chain Management - Comments for Assessment 1 and 2" from Tumi Mfihlo <tumimfihlo@gmail.com> (received: 2026-12-01T07:16:02Z)
+[2026-12-02 15:20:44] Skipping duplicate: "statement" from Anli Cross <anlicross@yahoo.com> (received: 2026-12-01T07:19:46Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Worcester (Western Cape) Raw Sewage water dump in to Breerivier" from Boeta Conradie <boeta@delecta.co.za> (received: 2026-12-01T08:24:12Z)
+[2026-12-02 15:20:44] Skipping duplicate: "COMPLAINT HEALTH & SAFETY RISK - NETCARE - N1 CITY HOSPITAL" from Leandra Rhode <Leandra.Rhode@capetown.gov.za> (received: 2026-12-01T09:31:07Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-01T09:31:53Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Intvw opp: runs for 24 hours in a suit to support families in need this Christmas   " from Daniel Roos <daniel@comm-unity.co.za> (received: 2026-12-01T09:41:28Z)
+[2026-12-02 15:20:44] Skipping duplicate: "RE:  RE: Formal Request for Urgent Maintenance Assistance GÇö 2 Ash Court and 15 Ash Court, Uitsig, Ravensmead 7493" from Eric Davey <Eric.Davey@capetown.gov.za> (received: 2026-12-01T10:13:10Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-01T10:47:35Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Deceased Estate Matter" from Elizma Vermaak <elizmavermaak777@gmail.com> (received: 2026-12-01T12:42:37Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Re: Complaint :Benoni Cas 328/08/2026-poor service from investigating officer-Sgt Zungu" from Kreban Govender <govenderkreban@gmail.com> (received: 2026-12-01T12:44:55Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-01T12:57:04Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-01T13:24:53Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Sponsorship" from MM Nzuzo <jojimboki@gmail.com> (received: 2026-12-01T13:48:22Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-01T17:07:42Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-01T18:00:41Z)
+[2026-12-02 15:20:44] Skipping duplicate: "URGENT: 107 dBA Structural Infrastructure Noise Violation GÇô Suburb of Gillitts - F260902/922, F260902/882" from Heyter Kotze <heyterk8@gmail.com> (received: 2026-12-01T18:07:45Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-01T18:28:51Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Fauresmith" from Lizame Coetzee <lizamecoetzee@gmail.com> (received: 2026-12-01T19:00:22Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Increase for 2027" from Mac Mclean <mcleanpps@gmail.com> (received: 2026-12-01T19:02:26Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-01T19:13:20Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-01T19:13:21Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-01T19:13:21Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-01T19:13:22Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-01T19:13:23Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-01T19:13:25Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-01T19:13:25Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-01T19:13:27Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-01T19:13:51Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-01T19:19:32Z)
+[2026-12-02 15:20:44] Skipping duplicate: "(No Subject)" from Timothy Denny <Timothy.Denny@ekurhuleni.gov.za> (received: 2026-12-01T19:24:40Z)
+[2026-12-02 15:20:44] Skipping duplicate: "URGENT INVESTIGATION REQUEST: Young woman with kidney failure faces uncertainty over life-saving dialysis at Steve Biko Academic Hospital" from Elsie Du Plessis <elsiedejdup@gmail.com> (received: 2026-12-01T19:43:16Z)
+[2026-12-02 15:20:44] Skipping duplicate: "My brother Ezekiel Happie Oliphant died at Tembisa Hospital _14 September 2026" from Selina Oliphant <oliphantselina33@gmail.com> (received: 2026-12-01T20:04:08Z)
+[2026-12-02 15:20:44] Skipping backend spam/quarantine email: "Spam to Recipient" from quarantine@e-purifier.com <quarantine@e-purifier.com>
+[2026-12-02 15:20:44] Skipping duplicate: "Water ." from Nathan Swarts <nathanswarts986@gmail.com> (received: 2026-12-02T05:33:41Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Fw:7820695733  HARTMAN,SCOTT" from Louise Hartman <countrygardendesign@gmail.com> (received: 2026-12-02T05:46:58Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Urgent assistance needed" from Nicolene Willemse <nwillemse2703@gmail.com> (received: 2026-12-02T05:59:42Z)
+[2026-12-02 15:20:44] Skipping duplicate: "SASSA and Emerald Life - SASSA Pensioners that was scammed by SASSA and Emerald Life" from Nicolene Van Der Walt <navdwalt@hotmail.com> (received: 2026-12-02T07:38:43Z)
+[2026-12-02 15:20:44] Skipping duplicate: "(No Subject)" from Rhodes, Alridge <alridger@amazon.com> (received: 2026-12-02T08:00:33Z)
+[2026-12-02 15:20:44] Skipping duplicate: "True Story" from Ruben Groenewald <rhg.fitness@yahoo.com> (received: 2026-12-02T08:37:19Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Wetility billed me after promising to stop, and still won't say what I owe to exit my solar subscription" from nqobile vundla <nqovun@gmail.com> (received: 2026-12-02T09:25:40Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-02T09:59:58Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Over a month since payment no delivery possible theft of parts and new stories daily" from Lloyd <lloyd@mawanele.co.za> (received: 2026-12-02T10:18:21Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-02T10:18:26Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Re: Automatic reply: Automatic reply: Animal abuse for 4 years reported to spca..aacl..nspca." from Maria Viveiros <viveiros.maria64@gmail.com> (received: 2026-12-02T10:24:37Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Fwd: URGENT ESCALATION REQUIRED - Ms S Govender (1021654380)" from Salina Govender <salina.govender@gmail.com> (received: 2026-12-02T10:25:49Z)
+[2026-12-02 15:20:44] Skipping duplicate: "TIP OFF - Financial collapse of the Regular Force Medical Continuation Fund (RFMCF)" from Elize Labuscagne <elize91@gmail.com> (received: 2026-12-02T11:26:31Z)
+[2026-12-02 15:20:44] Skipping backend spam/quarantine email: "Phishing to Recipient" from quarantine@e-purifier.com <quarantine@e-purifier.com>
+[2026-12-02 15:20:44] Skipping duplicate: "RE: issue with hospital treatment of Mr Sean Richard Page - Id Number 6712165141080.a" from News24 Subs <N24.Subs@media24.com> (received: 2026-12-02T12:14:22Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Re: URGENT ESCALATION REQUIRED - Ms S Govender (1021654380)" from Salina Govender <salina.govender@gmail.com> (received: 2026-12-02T12:16:24Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Automatic reply: issue with hospital treatment of Mr Sean Richard Page - Id Number 6712165141080.a" from News24 Subs <N24.Subs@media24.com> (received: 2026-12-02T12:16:25Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Automatic reply: Automatic reply: issue with hospital treatment of Mr Sean Richard Page - Id Number 6712165141080.a" from News24 Subs <N24.Subs@media24.com> (received: 2026-12-02T12:20:55Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Automatic reply: issue with hospital treatment of Mr Sean Richard Page - Id Number 6712165141080.a" from News24 Subs <N24.Subs@media24.com> (received: 2026-12-02T12:21:22Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Automatic reply: Automatic reply: Automatic reply: issue with hospital treatment of Mr Sean Richard Page - Id Number 6712165141080.a" from News24 Subs <N24.Subs@media24.com> (received: 2026-12-02T12:25:57Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Automatic reply: Automatic reply: issue with hospital treatment of Mr Sean Richard Page - Id Number 6712165141080.a" from News24 Subs <N24.Subs@media24.com> (received: 2026-12-02T12:26:12Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Automatic reply: Automatic reply: Automatic reply: Automatic reply: issue with hospital treatment of Mr Sean Richard Page - Id Number 6712165141080.a" from News24 Subs <N24.Subs@media24.com> (received: 2026-12-02T12:31:01Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Automatic reply: Automatic reply: Automatic reply: issue with hospital treatment of Mr Sean Richard Page - Id Number 6712165141080.a" from News24 Subs <N24.Subs@media24.com> (received: 2026-12-02T12:31:09Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: issue with hospital treatment of Mr Sean Richard Page - Id Number 6712165141080.a" from News24 Subs <N24.Subs@media24.com> (received: 2026-12-02T12:35:58Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Automatic reply: Automatic reply: Automatic reply: Automatic reply: issue with hospital treatment of Mr Sean Richard Page - Id Number 6712165141080.a" from News24 Subs <N24.Subs@media24.com> (received: 2026-12-02T12:36:08Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: issue with hospital treatment of Mr Sean Richard Page - Id Number 6712165141080.a" from News24 Subs <N24.Subs@media24.com> (received: 2026-12-02T12:40:55Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: issue with hospital treatment of Mr Sean Richard Page - Id Number 6712165141080.a" from News24 Subs <N24.Subs@media24.com> (received: 2026-12-02T12:41:10Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: issue with hospital treatment of Mr Sean Richard Page - Id Number 6712165141080.a" from News24 Subs <N24.Subs@media24.com> (received: 2026-12-02T12:46:05Z)
+[2026-12-02 15:20:44] Skipping duplicate: "Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: issue with hospital treatment of Mr Sean Richard Page - Id Number 6712165141080.a" from News24 Subs <N24.Subs@media24.com> (received: 2026-12-02T12:46:13Z)
+[2026-12-02 15:20:44] 
+[2026-12-02 15:20:44] Processing: "Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: issue with hospital treatment of Mr Sean Richard Page - Id Number 6712165141080.a" from News24 Subs <N24.Subs@media24.com>
+[2026-12-02 15:20:44] Identified formType: dstv_tipoff
+[2026-12-02 15:20:44] Saved submission successfully to Firestore: submissions/rhZmYzkaHazTFIkdjMIx
+[2026-12-02 15:20:44] Marked email as read on Microsoft Graph.
+[2026-12-02 15:20:44] 
+[2026-12-02 15:20:44] Processing: "Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: issue with hospital treatment of Mr Sean Richard Page - Id Number 6712165141080.a" from News24 Subs <N24.Subs@media24.com>
+[2026-12-02 15:20:44] Identified formType: dstv_tipoff
+[2026-12-02 15:20:44] Saved submission successfully to Firestore: submissions/cnLBXjU16UNX5TPrGb6R
+[2026-12-02 15:20:44] Marked email as read on Microsoft Graph.
+[2026-12-02 15:20:44] 
+[2026-12-02 15:20:44] Processing: "Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: issue with hospital treatment of Mr Sean Richard Page - Id Number 6712165141080.a" from News24 Subs <N24.Subs@media24.com>
+[2026-12-02 15:20:44] Identified formType: dstv_tipoff
+[2026-12-02 15:20:44] Saved submission successfully to Firestore: submissions/Lavg73cZMNvZdf9HlzQE
+[2026-12-02 15:20:44] Marked email as read on Microsoft Graph.
+[2026-12-02 15:20:44] 
+[2026-12-02 15:20:44] Processing: "Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: issue with hospital treatment of Mr Sean Richard Page - Id Number 6712165141080.a" from News24 Subs <N24.Subs@media24.com>
+[2026-12-02 15:20:44] Identified formType: dstv_tipoff
+[2026-12-02 15:20:44] Saved submission successfully to Firestore: submissions/IPTvho67dZGgSWSQaO36
+[2026-12-02 15:20:44] Marked email as read on Microsoft Graph.
+[2026-12-02 15:20:44] 
+[2026-12-02 15:20:44] Processing: "Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: issue with hospital treatment of Mr Sean Richard Page - Id Number 6712165141080.a" from News24 Subs <N24.Subs@media24.com>
+[2026-12-02 15:20:44] Identified formType: dstv_tipoff
+[2026-12-02 15:20:44] Saved submission successfully to Firestore: submissions/KR722w1zIAYsM5sdv0AP
+[2026-12-02 15:20:44] Marked email as read on Microsoft Graph.
+[2026-12-02 15:20:44] 
+[2026-12-02 15:20:44] Processing: "Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: issue with hospital treatment of Mr Sean Richard Page - Id Number 6712165141080.a" from News24 Subs <N24.Subs@media24.com>
+[2026-12-02 15:20:44] Identified formType: dstv_tipoff
+[2026-12-02 15:20:44] Saved submission successfully to Firestore: submissions/oul1kDUFqyMLM85g54rR
+[2026-12-02 15:20:44] Marked email as read on Microsoft Graph.
+[2026-12-02 15:20:44] 
+[2026-12-02 15:20:44] Processing: "Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: issue with hospital treatment of Mr Sean Richard Page - Id Number 6712165141080.a" from News24 Subs <N24.Subs@media24.com>
+[2026-12-02 15:20:44] Identified formType: dstv_tipoff
+[2026-12-02 15:20:44] Saved submission successfully to Firestore: submissions/lbnB28jcNU8uVSzQcEwU
+[2026-12-02 15:20:44] Marked email as read on Microsoft Graph.
+[2026-12-02 15:20:44] 
+[2026-12-02 15:20:44] Processing: "Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: issue with hospital treatment of Mr Sean Richard Page - Id Number..." from News24 Subs <N24.Subs@media24.com>
+[2026-12-02 15:20:44] Identified formType: dstv_tipoff
+[2026-12-02 15:20:44] Saved submission successfully to Firestore: submissions/hTL43WcU8v9U3LDNtEA2
+[2026-12-02 15:20:44] Marked email as read on Microsoft Graph.
+[2026-12-02 15:20:44] 
+[2026-12-02 15:20:44] Processing: "Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: issue with hospital treatment of Mr Sean Richard Page - Id Number..." from News24 Subs <N24.Subs@media24.com>
+[2026-12-02 15:20:44] Identified formType: dstv_tipoff
+[2026-12-02 15:20:44] Saved submission successfully to Firestore: submissions/WhPkFdFDPMvTdIzTPEMX
+[2026-12-02 15:20:44] Marked email as read on Microsoft Graph.
+[2026-12-02 15:20:44] 
+[2026-12-02 15:20:44] Processing: "Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: issue with hospital treatment of Mr Sean Richard..." from News24 Subs <N24.Subs@media24.com>
+[2026-12-02 15:20:44] Identified formType: dstv_tipoff
+[2026-12-02 15:20:44] Saved submission successfully to Firestore: submissions/wBazQEdXasSmiuDCL9uv
+[2026-12-02 15:20:44] Marked email as read on Microsoft Graph.
+[2026-12-02 15:20:44] Skipping duplicate: "Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: Automatic reply: issue with hospital treatment of Mr Sean Richard..." from News24 Subs <N24.Subs@media24.com> (received: 2026-12-02T13:16:09Z)
+[2026-12-02 15:20:44] 
+[2026-12-02 15:20:44] Microsoft Graph email import cycle completed successfully.
+[2026-12-02 15:20:44] Changes detected. Syncing...
