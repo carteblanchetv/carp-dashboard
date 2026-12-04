@@ -1,15 +1,15 @@
 // insert_footage_declaration.js
-// VERSION: 5.3.3 (Resilient Init)
+// VERSION: 5.3.5 (Auth-Ready Init, Auto Edit Mode & Error Surfacing)
 
 function initInsertFootageDeclaration() {
-    console.log('Script loaded: insert_footage_declaration.js 5.3.3');
+    console.log('Script loaded: insert_footage_declaration.js 5.3.5');
     const tableBody = document.getElementById('footageTableBody');
     const addRowBtn = document.getElementById('addRowBtn');
     const form = document.getElementById('insertFootageForm');
     const loadingOverlay = document.getElementById('loadingOverlay');
 
     const urlParams = new URLSearchParams(window.location.search);
-    const submissionId = urlParams.get('id');
+    let submissionId = urlParams.get('id');
     const projectComm = urlParams.get('comm');
     const projectStory = urlParams.get('story');
     const projectId = urlParams.get('project');
@@ -50,15 +50,43 @@ function initInsertFootageDeclaration() {
         document.getElementById('delivery_date').value = new Date().toISOString().split('T')[0];
     }
     
+    // Wait for Firebase Auth module to initialize and restore the user session before making authenticated API calls
+    const waitForAuth = async () => {
+        const deadline = Date.now() + 8000;
+        while ((!window.auth || typeof window.auth.getUser !== 'function') && Date.now() < deadline) {
+            await new Promise(r => setTimeout(r, 50));
+        }
+        if (window.auth && typeof window.auth.getUser === 'function') {
+            await window.auth.getUser();
+        }
+    };
+    const authReadyPromise = waitForAuth();
+
     // --- STORY DELIVERABLES BAR ---
     const loadProjectForBar = async () => {
         const idToUse = projectId || submissionId; // submissionId might be from edit mode
         if (!idToUse) return;
         try {
+            await authReadyPromise;
             const res = await window.auth.fetchWithAuth(`/api/get-submission/${idToUse}`);
             const result = await res.json();
             if (result.success) {
                 const sub = result.submission;
+                const assets = result.linkedAssets || [];
+                const existingFootage = assets.find(a => a.formType === 'insert_footage');
+                const existingScript = assets.find(a => a.formType === 'final_script');
+
+                // If opened in create mode for a project that already has a footage declaration, switch to edit mode
+                if (!isEditMode && existingFootage && existingFootage.id) {
+                    const redirectParams = new URLSearchParams(window.location.search);
+                    redirectParams.set('id', existingFootage.id);
+                    if (!redirectParams.get('project') && sub.id) {
+                        redirectParams.set('project', sub.id);
+                    }
+                    window.location.replace(`${window.location.pathname}?${redirectParams.toString()}`);
+                    return;
+                }
+
                 const isCommissioned = sub.status === 'accepted' || sub.status === 'paid';
                 const phaseBar = document.getElementById('productionPhaseBar');
                 if (phaseBar && isCommissioned) {
@@ -69,11 +97,6 @@ function initInsertFootageDeclaration() {
                         if (btnFootageDec) btnFootageDec.style.display = 'none';
                         if (btnCallSheet) btnCallSheet.style.display = 'none';
                     }
-                    
-                    // Fetch linked assets for the project to correctly link buttons
-                    const assets = result.linkedAssets || [];
-                    const existingFootage = assets.find(a => a.formType === 'insert_footage');
-                    const existingScript = assets.find(a => a.formType === 'final_script');
 
                     document.getElementById('btnFootageDec').onclick = () => {
                         if (isEditMode && submissionId === existingFootage?.id) {
@@ -107,6 +130,7 @@ function initInsertFootageDeclaration() {
     const autofillProfile = async () => {
         const producerSelect = document.getElementById('producer_name');
         try {
+            await authReadyPromise;
             // 1. Fetch All Producers
             const [producersRes, profileRes] = await Promise.all([
                 window.auth.fetchWithAuth('/api/list-producers'),
@@ -796,13 +820,38 @@ function initInsertFootageDeclaration() {
             });
 
             console.log('Server response received.');
-            const result = await response.json();
-            if (!result.success) throw new Error(result.error);
+            let result;
+            try {
+                result = await response.json();
+            } catch (parseErr) {
+                throw new Error(`Server error (HTTP ${response.status}). Please try again.`);
+            }
+            if (!response.ok || !result.success) {
+                throw new Error(result.error || `Request failed (HTTP ${response.status})`);
+            }
+
+            const wasEditMode = isEditMode;
+            if (!isEditMode && result.firestoreDocId) {
+                submissionId = result.firestoreDocId;
+                isEditMode = true;
+                const updatedParams = new URLSearchParams(window.location.search);
+                updatedParams.set('id', submissionId);
+                window.history.replaceState(null, '', `${window.location.pathname}?${updatedParams.toString()}`);
+                if (submitBtn) submitBtn.textContent = 'Update Declaration';
+            }
 
             console.log('Submission complete.');
             loadingOverlay.classList.remove('active');
             const dialog = document.getElementById('successDialog');
             if (dialog) {
+                const dialogTitle = dialog.querySelector('.dialog-title');
+                const dialogMsg = dialog.querySelector('.dialog-message');
+                if (dialogTitle) dialogTitle.textContent = wasEditMode ? 'Updated' : 'Submitted';
+                if (dialogMsg) {
+                    dialogMsg.textContent = wasEditMode
+                        ? 'Your Insert Footage Declaration was successfully updated.'
+                        : 'Your Insert Footage Declaration was successfully submitted.';
+                }
                 dialog.classList.remove('hidden');
                 const closeBtn = document.getElementById('dialogCloseBtn');
                 let closed = false;
@@ -819,7 +868,7 @@ function initInsertFootageDeclaration() {
             }
         } catch (error) {
             console.error('CRITICAL ERROR:', error);
-            alert('An error occurred. Check browser console.');
+            alert(error.message || 'An error occurred. Check browser console.');
         } finally {
             loadingOverlay.classList.remove('active');
             if (submitBtn) submitBtn.disabled = false;

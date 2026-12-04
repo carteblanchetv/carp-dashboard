@@ -3992,23 +3992,103 @@ app.post('/api/send-insert-footage', async (req, res) => {
           });
         }
     }
-    // Check for existing footage declaration
-    let existingQuery = admin.firestore().collection('submissions')
-        .where('formType', '==', 'insert_footage');
-    
-    if (projectId) {
-        existingQuery = existingQuery.where('projectId', '==', projectId);
-    } else if (commissionNumber && storyName) {
-        existingQuery = existingQuery.where('commissionNumber', '==', commissionNumber)
-                                     .where('storyName', '==', storyName);
+    // Check for existing footage declaration (only when we have an identifier to match on)
+    let existingDocs = { empty: true, docs: [] };
+    if (projectId || (commissionNumber && storyName)) {
+        let existingQuery = admin.firestore().collection('submissions')
+            .where('formType', '==', 'insert_footage');
+
+        if (projectId) {
+            existingQuery = existingQuery.where('projectId', '==', projectId);
+        } else {
+            existingQuery = existingQuery.where('commissionNumber', '==', commissionNumber)
+                                         .where('storyName', '==', storyName);
+        }
+
+        existingDocs = await existingQuery.limit(1).get();
     }
 
-    const existingDocs = await existingQuery.limit(1).get();
     if (!existingDocs.empty) {
-        return res.status(409).json({ 
-            success: false, 
-            error: 'A footage declaration already exists for this story. Please return to the proposal page and click Edit instead.' 
-        });
+        const existingDoc = existingDocs.docs[0];
+        const existingData = existingDoc.data();
+        const isAdmin = AUTHORIZED_ADMIN_ROLES.includes(req.user.role);
+
+        if (!isOwnerOfData(existingData, req.user) && !isAdmin) {
+            return res.status(409).json({
+                success: false,
+                error: 'A footage declaration already exists for this story. Please return to the proposal page and click Edit instead.'
+            });
+        }
+
+        // Seamless upsert for the owner or admin (handles stale open tabs or standalone form resubmissions without losing work)
+        const timestamp = Date.now();
+        const submissionPath = existingData.submissionPath || `submissions/insert_footage/${timestamp}`;
+        const hasNewDeclaration = files.some(f => f.fieldname === 'declaration');
+        let newFileRecords = hasNewDeclaration
+            ? (existingData.files || []).filter(f => f.fieldname !== 'declaration')
+            : [...(existingData.files || [])];
+
+        for (const file of files) {
+            const storagePath = `${submissionPath}/${file.filename}`;
+            console.log(`[STORAGE] Encrypting ${file.filename} before upload (upsert)...`);
+            const encryptedBuffer = encryptBuffer(file.buffer);
+            await defaultBucket.file(storagePath).save(encryptedBuffer, {
+                contentType: file.mimeType || 'application/pdf',
+                resumable: false
+            });
+            newFileRecords.push({
+                filename: file.filename,
+                storagePath: storagePath,
+                fieldname: file.fieldname
+            });
+        }
+
+        const updatePayload = {
+            storyName,
+            commissionNumber,
+            producerName,
+            deliveryDate,
+            footage,
+            files: newFileRecords,
+            lastUpdatedAt: admin.firestore.FieldValue.serverTimestamp()
+        };
+        if (projectId) updatePayload.projectId = projectId;
+
+        await existingDoc.ref.update(updatePayload);
+        console.log(`[FOOTAGE-UPSERT] Updated existing footage declaration ${existingDoc.id} in place via /api/send-insert-footage`);
+
+        if (projectId) {
+            try {
+                await admin.firestore().collection('proposals').doc(projectId).update({
+                    hasFootage: true,
+                    footageId: existingDoc.id,
+                    lastFootageUpdate: admin.firestore.FieldValue.serverTimestamp()
+                });
+            } catch (linkErr) {
+                console.error(`[LINK] Failed to update proposal link on upsert: ${linkErr.message}`);
+            }
+        }
+
+        // If the previous declaration had no rows (e.g. accidental blank submit) and now has rows, notify release@
+        const previouslyEmpty = !Array.isArray(existingData.footage) || existingData.footage.length === 0;
+        if (previouslyEmpty && footage.length > 0) {
+            const submitterEmail = (req.user && req.user.email) || fields.submittedByEmail || fields.email;
+            const { subject, html } = buildFormEmailDetails({
+                formTitle: 'Insert Sheet / Footage Declaration',
+                commissionNumber: commissionNumber || 'N/A',
+                storyTitle: storyName || 'Story',
+                producerName: producerName || 'N/A'
+            });
+            await notifyRelevantUsers(
+                'insert_footage',
+                subject,
+                html,
+                files.filter(f => f.fieldname === 'declaration' || f.filename.endsWith('.pdf')).map(f => ({ filename: f.filename, content: f.buffer, contentType: f.mimeType || 'application/pdf' })),
+                [submitterEmail]
+            );
+        }
+
+        return res.status(200).json({ success: true, firestoreDocId: existingDoc.id, updated: true });
     }
 
     const { firestoreDocId } = await processMultiFileStorageAndFirestore(
