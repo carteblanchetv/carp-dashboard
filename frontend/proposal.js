@@ -2583,7 +2583,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 storiesHtml += '<h4 style="margin-bottom: 0.8rem; color: var(--text-main); font-size: 1rem; font-weight: 600;">Stories in this Episode</h4>';
                 storiesHtml += '<ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.5rem;">';
                 stories.forEach(story => {
-                    storiesHtml += `<li style="padding: 0.6rem 0.8rem; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); border-radius: var(--radius-sm); display: flex; align-items: center; gap: 0.8rem; transition: border-color 0.2s;"><span class="comm-num" style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600; min-width: 45px;">#${story.commissionNumber || '—'}</span> <a href="proposal.html?id=${story.id}&view=${isAdminView ? 'admin' : 'preview'}" target="_blank" class="story-title" style="color: var(--primary); text-decoration: none; font-weight: 500; cursor: pointer; transition: color 0.2s;" onmouseover="this.style.color='var(--primary-hover)'; this.style.textDecoration='underline'" onmouseout="this.style.color='var(--primary)'; this.style.textDecoration='none'">${story.story_title || 'Untitled'}</a></li>`;
+                    const repeatBadge = story.isRepeat
+                        ? ' <span style="font-size: 0.72rem; padding: 0.15rem 0.45rem; border-radius: 999px; background: rgba(249, 115, 22, 0.14); color: #f97316; font-weight: 600; margin-left: auto;">Repeat</span>'
+                        : '';
+                    storiesHtml += `<li style="padding: 0.6rem 0.8rem; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); border-radius: var(--radius-sm); display: flex; align-items: center; gap: 0.8rem; transition: border-color 0.2s;"><span class="comm-num" style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600; min-width: 45px;">#${story.commissionNumber || '—'}</span> <a href="proposal.html?id=${story.id}&view=${isAdminView ? 'admin' : 'preview'}" target="_blank" class="story-title" style="color: var(--primary); text-decoration: none; font-weight: 500; cursor: pointer; transition: color 0.2s;" onmouseover="this.style.color='var(--primary-hover)'; this.style.textDecoration='underline'" onmouseout="this.style.color='var(--primary)'; this.style.textDecoration='none'">${story.story_title || 'Untitled'}</a>${repeatBadge}</li>`;
                 });
                 storiesHtml += '</ul></div>';
             }
@@ -2613,6 +2616,156 @@ document.addEventListener('DOMContentLoaded', () => {
                 modalList.innerHTML = `<div style="padding: 2rem; text-align: center; color: #cc0000;">Error: ${err.message}</div>`;
             }
         }
+    };
+
+    function toIsoDateValue(d) {
+        if (!d) return '';
+        if (typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d.trim())) return d.trim();
+        const date = d._seconds ? new Date(d._seconds * 1000) : new Date(d);
+        if (isNaN(date.getTime())) return '';
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+    }
+
+    window.openManageTxDatesModal = (sub) => {
+        if (!sub || !sub.id) return;
+
+        if (!document.getElementById('proposalTxDatesModal')) {
+            const modalHTML = `
+            <div id="proposalTxDatesModal" class="modal-backdrop">
+                <div class="modal-card" style="max-width: 540px;">
+                    <div class="modal-header">
+                        <h3>Manage TX Dates</h3>
+                        <button class="close-modal" id="proposalTxDatesCloseBtn">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="modal-subtitle" id="proposalTxDatesStoryLabel"></p>
+                        <form id="proposalTxDatesForm">
+                            <input type="hidden" id="proposalTxDatesId">
+                            <div class="form-group">
+                                <label for="proposalTxPrimaryDate">Original TX Date</label>
+                                <input type="date" id="proposalTxPrimaryDate">
+                            </div>
+                            <div class="form-group" style="margin-top: 1.5rem;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem;">
+                                    <label style="margin: 0;">Repeat Episode TX Dates</label>
+                                    <button type="button" id="proposalAddRepeatTxDateBtn" class="btn-soft" style="padding: 0.35rem 0.75rem; font-size: 0.8rem; font-weight: 600;">+ Add Repeat Date</button>
+                                </div>
+                                <div id="proposalTxRepeatDatesList" style="display: flex; flex-direction: column; gap: 0.65rem;"></div>
+                                <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.65rem;">
+                                    Repeat dates link this story to additional episodes without replacing its original broadcast date.
+                                </p>
+                            </div>
+                            <div class="modal-actions" style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: flex-end;">
+                                <button type="button" class="btn-soft" id="proposalTxDatesCancelBtn">Cancel</button>
+                                <button type="submit" class="submit-btn" style="padding: 0.75rem 1.5rem;">Save TX Dates</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>`;
+            document.body.insertAdjacentHTML('beforeend', modalHTML);
+
+            const modal = document.getElementById('proposalTxDatesModal');
+            const close = () => {
+                modal.classList.remove('active');
+                document.body.style.overflow = '';
+            };
+            document.getElementById('proposalTxDatesCloseBtn')?.addEventListener('click', close);
+            document.getElementById('proposalTxDatesCancelBtn')?.addEventListener('click', close);
+            modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+
+            const listEl = document.getElementById('proposalTxRepeatDatesList');
+            const renderEmpty = () => {
+                if (listEl.querySelectorAll('.tx-repeat-row').length === 0) {
+                    listEl.innerHTML = '<div class="tx-repeat-empty" style="font-size: 0.85rem; color: var(--text-muted); padding: 0.65rem 0.8rem; border: 1px dashed var(--border); border-radius: var(--radius-sm); text-align: center;">No repeat broadcast dates added yet.</div>';
+                }
+            };
+            modal._addRepeatRow = (val = '', focus = false) => {
+                listEl.querySelector('.tx-repeat-empty')?.remove();
+                const row = document.createElement('div');
+                row.className = 'tx-repeat-row';
+                row.style.cssText = 'display: flex; align-items: center; gap: 0.6rem;';
+
+                const input = document.createElement('input');
+                input.type = 'date';
+                input.className = 'tx-repeat-date-input';
+                input.value = toIsoDateValue(val);
+                input.style.cssText = 'flex: 1;';
+
+                const removeBtn = document.createElement('button');
+                removeBtn.type = 'button';
+                removeBtn.className = 'btn-soft';
+                removeBtn.textContent = 'Remove';
+                removeBtn.style.cssText = 'padding: 0.55rem 0.75rem; font-size: 0.8rem; color: var(--danger); border-color: rgba(239, 68, 68, 0.35);';
+                removeBtn.onclick = () => {
+                    row.remove();
+                    renderEmpty();
+                };
+
+                row.appendChild(input);
+                row.appendChild(removeBtn);
+                listEl.appendChild(row);
+                if (focus) input.focus();
+            };
+            modal._renderEmpty = renderEmpty;
+
+            document.getElementById('proposalAddRepeatTxDateBtn')?.addEventListener('click', () => modal._addRepeatRow('', true));
+
+            document.getElementById('proposalTxDatesForm')?.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const id = document.getElementById('proposalTxDatesId').value;
+                const primaryDate = document.getElementById('proposalTxPrimaryDate').value.trim();
+                const repeatInputs = Array.from(document.querySelectorAll('#proposalTxRepeatDatesList .tx-repeat-date-input'));
+                const repeatDates = repeatInputs.map(inp => inp.value.trim()).filter(Boolean);
+                const finalPrimary = primaryDate || repeatDates[0] || '';
+                const uniqueRepeats = Array.from(new Set(repeatDates.filter(d => d !== finalPrimary))).sort();
+                const txDates = finalPrimary ? [finalPrimary, ...uniqueRepeats] : [];
+
+                try {
+                    const response = await fetchWithAuth('/api/admin/handle-proposal', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            id,
+                            action: 'update-date',
+                            txDate: finalPrimary || null,
+                            txDates
+                        })
+                    });
+                    const res = await response.json();
+                    if (!res.success) throw new Error(res.error || 'Failed to update TX dates.');
+                    close();
+                    alert('TX Dates updated successfully!');
+                    window.location.reload();
+                } catch (err) {
+                    alert('Error updating TX dates: ' + err.message);
+                }
+            });
+        }
+
+        const modal = document.getElementById('proposalTxDatesModal');
+        document.getElementById('proposalTxDatesId').value = sub.id;
+        const commPrefix = sub.commissionNumber ? `#${sub.commissionNumber} — ` : '';
+        document.getElementById('proposalTxDatesStoryLabel').textContent = `${commPrefix}${sub.story_title || 'Untitled Story'}`;
+
+        const primaryIso = toIsoDateValue(sub.txDate || (Array.isArray(sub.txDates) ? sub.txDates[0] : ''));
+        document.getElementById('proposalTxPrimaryDate').value = primaryIso;
+
+        const listEl = document.getElementById('proposalTxRepeatDatesList');
+        listEl.innerHTML = '';
+        const allIsoDates = Array.isArray(sub.txDates) ? sub.txDates.map(toIsoDateValue).filter(Boolean) : [];
+        const repeatDates = Array.from(new Set(allIsoDates.filter(d => d !== primaryIso)));
+        if (repeatDates.length > 0) {
+            repeatDates.forEach(d => modal._addRepeatRow(d, false));
+        } else {
+            modal._renderEmpty();
+        }
+
+        modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
     };
 
     // --- PROPOSAL PREVIEW LOGIC (Read-only) ---
@@ -2806,29 +2959,59 @@ document.addEventListener('DOMContentLoaded', () => {
                             if (d && !rawTxList.includes(d)) rawTxList.push(d);
                         });
                     }
+                    const seenFormattedTop = new Set();
                     const formattedTxList = rawTxList
                         .map(d => formatStoryDate(d))
-                        .filter(f => f && f !== '—');
+                        .filter(f => {
+                            if (!f || f === '—' || seenFormattedTop.has(f)) return false;
+                            seenFormattedTop.add(f);
+                            return true;
+                        });
 
-                    let txBadge = document.getElementById('deliveredTxBadgeTop');
-                    if (isDelivered && formattedTxList.length > 0) {
-                        if (!txBadge) {
-                            txBadge = document.createElement('a');
-                            txBadge.id = 'deliveredTxBadgeTop';
-                            txBadge.href = '#';
-                            txBadge.className = 'status-badge';
-                            txBadge.style.cssText = 'cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; background: rgba(249, 115, 22, 0.12); border: 1px solid #f97316; color: #f97316; font-weight: 700; font-size: 0.85rem; padding: 0.35rem 0.75rem; border-radius: 6px; text-decoration: none;';
-                            txBadge.title = 'Click to view Episode FCC & stories';
-                            commBadge.appendChild(txBadge);
+                    let txBadgesWrap = document.getElementById('deliveredTxBadgesWrap');
+                    const oldSingleBadge = document.getElementById('deliveredTxBadgeTop');
+                    if (oldSingleBadge) oldSingleBadge.remove();
+
+                    if (isDelivered && (formattedTxList.length > 0 || window.auth.isAdmin(loggedInUser) || isAdminView)) {
+                        if (!txBadgesWrap) {
+                            txBadgesWrap = document.createElement('span');
+                            txBadgesWrap.id = 'deliveredTxBadgesWrap';
+                            txBadgesWrap.style.cssText = 'display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.45rem;';
+                            commBadge.appendChild(txBadgesWrap);
                         }
-                        txBadge.innerHTML = `📺 TX Date: <span style="text-decoration: underline;">${formattedTxList[0]}</span>`;
-                        txBadge.onclick = (e) => {
-                            e.preventDefault();
-                            window.openEpisodeModal(formattedTxList[0]);
-                        };
-                        txBadge.style.display = 'inline-flex';
-                    } else if (txBadge) {
-                        txBadge.style.display = 'none';
+                        txBadgesWrap.innerHTML = '';
+
+                        formattedTxList.forEach((fDate, idx) => {
+                            const badge = document.createElement('a');
+                            badge.href = '#';
+                            badge.className = 'status-badge';
+                            badge.style.cssText = idx === 0
+                                ? 'cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; background: rgba(249, 115, 22, 0.12); border: 1px solid #f97316; color: #f97316; font-weight: 700; font-size: 0.85rem; padding: 0.35rem 0.75rem; border-radius: 6px; text-decoration: none;'
+                                : 'cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; background: rgba(249, 115, 22, 0.06); border: 1px dashed #f97316; color: #f97316; font-weight: 600; font-size: 0.82rem; padding: 0.35rem 0.7rem; border-radius: 6px; text-decoration: none;';
+                            badge.title = idx === 0 ? 'Click to view Episode FCC & stories' : 'Click to view Repeat Episode FCC & stories';
+                            badge.innerHTML = idx === 0
+                                ? `📺 TX Date: <span style="text-decoration: underline;">${fDate}</span>`
+                                : `🔁 Repeat: <span style="text-decoration: underline;">${fDate}</span>`;
+                            badge.onclick = (e) => {
+                                e.preventDefault();
+                                window.openEpisodeModal(fDate);
+                            };
+                            txBadgesWrap.appendChild(badge);
+                        });
+
+                        if (window.auth.isAdmin(loggedInUser) || isAdminView) {
+                            const manageTxBtn = document.createElement('button');
+                            manageTxBtn.type = 'button';
+                            manageTxBtn.className = 'btn-soft';
+                            manageTxBtn.style.cssText = 'padding: 0.32rem 0.65rem; font-size: 0.78rem; font-weight: 600; cursor: pointer;';
+                            manageTxBtn.title = 'Add or edit original and repeat TX dates';
+                            manageTxBtn.textContent = formattedTxList.length > 0 ? '✎ TX Dates' : '+ Add TX Date';
+                            manageTxBtn.onclick = () => window.openManageTxDatesModal(sub);
+                            txBadgesWrap.appendChild(manageTxBtn);
+                        }
+                        txBadgesWrap.style.display = 'inline-flex';
+                    } else if (txBadgesWrap) {
+                        txBadgesWrap.style.display = 'none';
                     }
                     
                     if (window.auth.isAdmin(loggedInUser) || isAdminView) {
@@ -2883,9 +3066,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (d && !rawTxList.includes(d)) rawTxList.push(d);
             });
         }
+        const seenFormattedPlain = new Set();
         const formattedTxList = rawTxList
             .map(d => formatStoryDate(d))
-            .filter(f => f && f !== '—');
+            .filter(f => {
+                if (!f || f === '—' || seenFormattedPlain.has(f)) return false;
+                seenFormattedPlain.add(f);
+                return true;
+            });
 
         const acc = sub.acceptanceDetails || {};
         const deliveryDate = acc.deliveryDate ? formatStoryDate(acc.deliveryDate) : '';
@@ -3267,13 +3455,17 @@ document.addEventListener('DOMContentLoaded', () => {
                                 ${acc.contractAccepted ? 'âœ… Accepted' : 'âŒ Pending'}
                             </div>
                         </div>
-                        ${((sub.status === 'paid' || sub.status === 'delivered') && (sub.txDate || (Array.isArray(sub.txDates) && sub.txDates.length > 0))) ? `
+                        ${(isDelivered && formattedTxList.length > 0) ? `
                         <div class="comm-data-item">
-                            <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.25rem;">TX Date</div>
-                            <div style="font-size: 1.1rem; font-weight: 700;">
-                                <a href="#" onclick="event.preventDefault(); window.openEpisodeModal('${formatStoryDate(sub.txDate || sub.txDates[0])}')" style="color: #f97316; text-decoration: underline; cursor: pointer;">
-                                    📺 ${formatStoryDate(sub.txDate || sub.txDates[0])}
-                                </a>
+                            <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.25rem;">${formattedTxList.length > 1 ? 'TX Dates' : 'TX Date'}</div>
+                            <div style="display: flex; flex-direction: column; gap: 0.3rem;">
+                                ${formattedTxList.map((fDate, idx) => `
+                                    <div style="font-size: ${idx === 0 ? '1.05rem' : '0.92rem'}; font-weight: ${idx === 0 ? '700' : '600'};">
+                                        <a href="#" onclick="event.preventDefault(); window.openEpisodeModal('${fDate}')" style="color: #f97316; text-decoration: underline; cursor: pointer;">
+                                            ${idx === 0 ? '📺' : '🔁'} ${fDate}${idx > 0 ? ' <span style="font-size: 0.75rem; color: var(--text-muted); text-decoration: none;">(Repeat)</span>' : ''}
+                                        </a>
+                                    </div>
+                                `).join('')}
                             </div>
                         </div>
                         ` : ''}

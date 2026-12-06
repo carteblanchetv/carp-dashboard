@@ -3143,6 +3143,7 @@ body.is-masquerading .global-top-nav {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    cursor: pointer;
     transition: var(--transition);
 }
 

@@ -32,7 +32,7 @@ export function renderSearchResults(results, container) {
         const dateStr = date ? date.toLocaleDateString() : 'Unknown Date';
         
         return `
-            <div class="search-result-item" onclick="window.location.href='proposal?id=${res.id}&view=preview'">
+            <div class="search-result-item" style="cursor: pointer;" onclick="window.location.href='proposal?id=${res.id}&view=preview'">
                 <div>
                     <div class="res-title">${res.story_title || 'Untitled'}</div>
                     <div class="res-meta">

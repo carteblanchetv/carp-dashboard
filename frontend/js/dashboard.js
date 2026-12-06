@@ -1,5 +1,5 @@
 import { checkAuth, isAdmin, isSuperAdmin, isEditorialProduction, getIdToken } from '../auth.js?v=5.1.1';
-import { performSearch, renderSearchResults } from './search.js?v=5.1.1';
+import { performSearch, renderSearchResults } from './search.js?v=5.1.2';
 
 const searchInput = document.getElementById('globalSearchInput');
 const toggleBtn = document.getElementById('toggleFiltersBtn');

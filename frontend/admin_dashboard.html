@@ -5,13 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <title>Commission Dashboard - Carte Blanche</title>
-    <link rel="stylesheet" href="style.css?v=8.1.1">
+    <link rel="stylesheet" href="style.css?v=8.1.2">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="js/theme.js?v=5.1.1"></script>
     <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
-    <script src="admin.js?v=5.1.33" type="module"></script>
+    <script src="admin.js?v=5.1.36" type="module"></script>
 </head>
 <body class="dashboard-body">
     <nav class="global-top-nav">
@@ -564,6 +564,43 @@
                         <div class="modal-actions" style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: flex-end;">
                             <button type="button" class="btn-soft" id="decommissionModalCancelBtn">Cancel</button>
                             <button type="submit" class="submit-btn" style="padding: 0.75rem 1.5rem; background: var(--danger); border-color: var(--danger);">Decommission Story</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- MANAGE TX DATES MODAL -->
+        <div id="txDatesModal" class="modal-backdrop">
+            <div class="modal-card" style="max-width: 540px;">
+                <div class="modal-header">
+                    <h3>Manage TX Dates</h3>
+                    <button class="close-modal" id="txDatesModalCloseBtn">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <p class="modal-subtitle" id="txDatesStoryLabel">Manage the original broadcast date and any repeat episode dates for this story.</p>
+                    <form id="txDatesForm">
+                        <input type="hidden" id="txDatesProposalId">
+
+                        <div class="form-group">
+                            <label for="txPrimaryDate">Original TX Date</label>
+                            <input type="date" id="txPrimaryDate">
+                        </div>
+
+                        <div class="form-group" style="margin-top: 1.5rem;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem;">
+                                <label style="margin: 0;">Repeat Episode TX Dates</label>
+                                <button type="button" id="addRepeatTxDateBtn" class="btn-soft" style="padding: 0.35rem 0.75rem; font-size: 0.8rem; font-weight: 600;">+ Add Repeat Date</button>
+                            </div>
+                            <div id="txRepeatDatesList" style="display: flex; flex-direction: column; gap: 0.65rem;"></div>
+                            <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.65rem;">
+                                Repeat dates link this story to additional episodes in the Episodes list and Episode modal without replacing its original broadcast date.
+                            </p>
+                        </div>
+
+                        <div class="modal-actions" style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: flex-end;">
+                            <button type="button" class="btn-soft" id="txDatesModalCancelBtn">Cancel</button>
+                            <button type="submit" class="submit-btn" style="padding: 0.75rem 1.5rem;">Save TX Dates</button>
                         </div>
                     </form>
                 </div>

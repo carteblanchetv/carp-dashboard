@@ -1,5 +1,5 @@
 import { app, checkAuth, fetchWithAuth, API_BASE } from './auth.js?v=5.1.1';
-import { performSearch, renderSearchResults } from './js/search.js?v=5.1.1';
+import { performSearch, renderSearchResults } from './js/search.js?v=5.1.2';
 import { getFirestore } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
 const db = getFirestore(app);
@@ -9,7 +9,12 @@ const loadingText = document.getElementById('loadingText');
 let globalProposals = [];
 let globalSubmissions = null;
 let activeProducerFilter = null;
+let activeProducerFilterName = '';
 let activeTxDateFilter = null;
+let activeSearchResultIds = null;
+let activeSearchParams = null;
+let activeSearchSummary = '';
+let searchRequestSeq = 0;
 let currentPages = {
     pending: 1,
     commissioned: 1,
@@ -74,32 +79,86 @@ if (!document.getElementById('episodeModal')) {
         const advancedFilters = document.getElementById('advancedFilters');
         const resultsContainer = document.getElementById('searchResults');
 
-        const handleSearch = async () => {
+        const handleSearch = async (hideDropdownAfter = false) => {
             if (!searchInput) return;
             const params = {
-                q: searchInput.value,
-                commNum: document.getElementById('filterCommNum')?.value || '',
-                uid: document.getElementById('filterUid')?.value || '',
-                season: document.getElementById('filterSeason')?.value || '',
-                episode: document.getElementById('filterEpisode')?.value || '',
-                user: document.getElementById('filterUser')?.value || ''
+                q: (searchInput.value || '').trim(),
+                commNum: (document.getElementById('filterCommNum')?.value || '').trim(),
+                uid: (document.getElementById('filterUid')?.value || '').trim(),
+                season: (document.getElementById('filterSeason')?.value || '').trim(),
+                episode: (document.getElementById('filterEpisode')?.value || '').trim(),
+                user: (document.getElementById('filterUser')?.value || '').trim()
             };
 
-            if (!params.q && !params.commNum && !params.uid && !params.season && !params.user) {
+            const reqSeq = ++searchRequestSeq;
+
+            if (!params.q && !params.commNum && !params.uid && !params.season && !params.episode && !params.user) {
                 if (resultsContainer) resultsContainer.classList.add('hidden');
+                if (activeSearchResultIds !== null || activeSearchParams !== null) {
+                    activeSearchResultIds = null;
+                    activeSearchParams = null;
+                    activeSearchSummary = '';
+                    currentPages = { pending: 1, commissioned: 1, paid: 1, decommissioned: 1 };
+                    updateFilterBarUI(user);
+                    renderProposals(globalProposals, window.auth.isAdmin(user), false);
+                }
                 return;
             }
 
+            const summaryParts = [];
+            if (params.q) summaryParts.push(`"${params.q}"`);
+            if (params.commNum) summaryParts.push(`Comm #${params.commNum}`);
+            if (params.uid) summaryParts.push(`UID ${params.uid}`);
+            if (params.season) summaryParts.push(`S${params.season}`);
+            if (params.episode) summaryParts.push(`E${params.episode}`);
+            if (params.user) summaryParts.push(`Producer: ${params.user}`);
+
+            // Apply instant client-side table filtering across all 4 tables immediately
+            activeSearchResultIds = null;
+            activeSearchParams = params;
+            activeSearchSummary = summaryParts.join(' • ');
+            currentPages = { pending: 1, commissioned: 1, paid: 1, decommissioned: 1 };
+            updateFilterBarUI(user);
+            renderProposals(globalProposals, window.auth.isAdmin(user), false);
+
             const result = await performSearch(params);
-            if (result.success && resultsContainer) {
-                renderSearchResults(result.results, resultsContainer);
+            if (reqSeq !== searchRequestSeq) return; // Ignore stale response
+
+            if (result.success) {
+                const matchedResults = Array.isArray(result.results) ? result.results : [];
+                if (resultsContainer) {
+                    if (hideDropdownAfter) {
+                        resultsContainer.classList.add('hidden');
+                    } else {
+                        renderSearchResults(matchedResults, resultsContainer);
+                    }
+                }
+                activeSearchResultIds = new Set(matchedResults.map(r => r.id));
+                currentPages = { pending: 1, commissioned: 1, paid: 1, decommissioned: 1 };
+                updateFilterBarUI(user);
+                renderProposals(globalProposals, window.auth.isAdmin(user), false);
             }
         };
 
         if (searchInput) {
-            searchInput.addEventListener('input', debounce(handleSearch, 500));
+            const debouncedSearch = debounce(() => handleSearch(false), 400);
+            searchInput.addEventListener('input', debouncedSearch);
+            searchInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleSearch(true);
+                } else if (e.key === 'Escape' && resultsContainer) {
+                    resultsContainer.classList.add('hidden');
+                }
+            });
             document.querySelectorAll('.filter-input').forEach(input => {
-                input.addEventListener('input', debounce(handleSearch, 500));
+                input.addEventListener('input', debouncedSearch);
+                input.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleSearch(true);
+                    }
+                });
             });
 
             if (toggleBtn && advancedFilters) {
@@ -181,6 +240,7 @@ async function loadProposals(passedUser = null) {
             globalProposals = result.proposals;
             renderProposals(globalProposals, canDelete, true);
             updateStats(globalProposals);
+            updateFilterBarUI(user);
             try {
                 localStorage.setItem(cacheKey, JSON.stringify(globalProposals));
             } catch (e) {}
@@ -285,6 +345,102 @@ function renderCommNumberHtml(commNum) {
     return `<strong>#${commNum}</strong>`;
 }
 
+function matchesLocalSearch(p, params) {
+    if (!params) return true;
+    const q = (params.q || '').toLowerCase();
+    const commNum = (params.commNum || '').toLowerCase();
+    const userQ = (params.user || '').toLowerCase();
+
+    const title = String(p.story_title || '').toLowerCase();
+    const comm = String(p.commissionNumber || '').toLowerCase();
+    const submitter = [
+        p.submittedByName,
+        p.submittedBySurname,
+        p.historicalSubmitterName,
+        p.producerName,
+        p.producer,
+        p.submittedByEmail
+    ].filter(Boolean).join(' ').toLowerCase();
+    const reason = String(p.decommissionReason || '').toLowerCase();
+    const txCombined = [
+        p.txDate,
+        ...(Array.isArray(p.txDates) ? p.txDates : [])
+    ].filter(Boolean).map(d => `${d} ${formatDate(d)}`).join(' ').toLowerCase();
+
+    if (q) {
+        const hitQ = title.includes(q) || comm.includes(q) || submitter.includes(q) || reason.includes(q) || txCombined.includes(q);
+        if (!hitQ) return false;
+    }
+    if (commNum && !comm.includes(commNum)) return false;
+    if (userQ && !submitter.includes(userQ)) return false;
+
+    // If only server-side episode/UID filters are active (without q/commNum/user), defer to server IDs
+    if (!q && !commNum && !userQ && (params.uid || params.season || params.episode)) {
+        return false;
+    }
+    return true;
+}
+
+function getFilteredProposals(proposals) {
+    let list = Array.isArray(proposals) ? proposals : [];
+    if (activeProducerFilter) {
+        list = list.filter(p => {
+            if (activeProducerFilter && activeProducerFilter !== 'HISTORICAL_IMPORT' && p.submittedBy === activeProducerFilter) return true;
+            const filterName = (activeProducerFilterName || document.getElementById('masqueradeBtn')?.dataset?.name || '').toLowerCase().trim();
+            if (filterName) {
+                const subDisp = ((p.submittedByName && p.submittedBySurname) ? `${p.submittedByName} ${p.submittedBySurname}` : (p.historicalSubmitterName || p.producerName || p.producer || p.submittedByName || p.submittedByEmail || '')).toLowerCase().trim();
+                if (subDisp && subDisp === filterName) return true;
+            }
+            return false;
+        });
+    }
+    if (activeSearchParams !== null || activeSearchResultIds !== null) {
+        list = list.filter(p => {
+            const matchedServer = activeSearchResultIds !== null && activeSearchResultIds.has(p.id);
+            const matchedLocal = activeSearchParams !== null && matchesLocalSearch(p, activeSearchParams);
+            return matchedServer || matchedLocal;
+        });
+    }
+    return list;
+}
+
+function updateFilterBarUI(user = null) {
+    const filterBar = document.getElementById('filterBar');
+    const filterText = document.getElementById('filterText');
+    const masqBtn = document.getElementById('masqueradeBtn');
+    if (!filterBar || !filterText) return;
+
+    const hasProducer = Boolean(activeProducerFilter);
+    const hasSearch = activeSearchParams !== null || activeSearchResultIds !== null;
+
+    if (!hasProducer && !hasSearch) {
+        filterBar.style.display = 'none';
+        if (masqBtn) masqBtn.style.display = 'none';
+        return;
+    }
+
+    const parts = [];
+    if (hasProducer) parts.push(`Producer: ${activeProducerFilterName || 'Selected Producer'}`);
+    if (hasSearch) {
+        const matchCount = getFilteredProposals(globalProposals).length;
+        parts.push(`Search: ${activeSearchSummary} (${matchCount} ${matchCount === 1 ? 'story' : 'stories'})`);
+    }
+
+    filterText.textContent = `Filtering by — ${parts.join('  |  ')}`;
+    filterBar.style.display = 'flex';
+
+    if (masqBtn) {
+        const realEmail = (user?.realEmail || user?.email || '').toLowerCase();
+        if (hasProducer && realEmail === 'lezanne@carteblanche.co.za') {
+            masqBtn.style.display = 'inline-block';
+            masqBtn.dataset.uid = activeProducerFilter;
+            masqBtn.dataset.name = activeProducerFilterName;
+        } else if (!hasProducer) {
+            masqBtn.style.display = 'none';
+        }
+    }
+}
+
 function renderProposals(proposals, canDelete, refreshSidebar = true) {
     if (refreshSidebar) {
         populateEpisodesSidebar(globalProposals);
@@ -299,17 +455,11 @@ function renderProposals(proposals, canDelete, refreshSidebar = true) {
         return;
     }
 
-    const filtered = activeProducerFilter 
-        ? proposals.filter(p => {
-            if (activeProducerFilter && activeProducerFilter !== 'HISTORICAL_IMPORT' && p.submittedBy === activeProducerFilter) return true;
-            const filterName = (document.getElementById('masqueradeBtn')?.dataset?.name || '').toLowerCase().trim();
-            if (filterName) {
-                const subDisp = ((p.submittedByName && p.submittedBySurname) ? `${p.submittedByName} ${p.submittedBySurname}` : (p.historicalSubmitterName || p.producerName || p.producer || p.submittedByName || p.submittedByEmail || '')).toLowerCase().trim();
-                if (subDisp && subDisp === filterName) return true;
-            }
-            return false;
-        })
-        : proposals;
+    const filtered = getFilteredProposals(proposals);
+    const isSearching = activeSearchParams !== null || activeSearchResultIds !== null;
+    updateStats(filtered);
+
+    const safeEsc = (val) => String(val || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
 
     // 1. Pending Proposals
     propTableBody.innerHTML = '';
@@ -326,7 +476,7 @@ function renderProposals(proposals, canDelete, refreshSidebar = true) {
     if (currentPages.pending < 1) currentPages.pending = 1;
 
     if (pending.length === 0) {
-        propTableBody.innerHTML = `<tr><td colspan="4" class="table-empty-msg">No pending proposals.</td></tr>`;
+        propTableBody.innerHTML = `<tr><td colspan="4" class="table-empty-msg">${isSearching ? 'No matching pending proposals.' : 'No pending proposals.'}</td></tr>`;
         document.getElementById('pendingViewMoreContainer').style.display = 'none';
     } else {
         const startIndex = (currentPages.pending - 1) * PAGE_SIZE;
@@ -334,17 +484,18 @@ function renderProposals(proposals, canDelete, refreshSidebar = true) {
         toShow.forEach(p => {
             const tr = document.createElement('tr');
             const date = formatDate(p.submittedAt);
-            const submitterDisplay = (p.submittedByName && p.submittedBySurname) ? `${p.submittedByName} ${p.submittedBySurname}` : (p.historicalSubmitterName || p.producerName || p.producer || p.submittedByName || p.submittedByEmail);
+            const titleDisplay = String(p.story_title || 'Untitled');
+            const submitterDisplay = String(((p.submittedByName && p.submittedBySurname) ? `${p.submittedByName} ${p.submittedBySurname}` : (p.historicalSubmitterName || p.producerName || p.producer || p.submittedByName || p.submittedByEmail)) || 'Unknown');
             tr.innerHTML = `
                 <td data-label="Date">${date}</td>
-                <td data-label="Story Title" class="col-story-title"><a href="proposal?id=${p.id}&view=admin" class="story-title-link">${p.story_title}</a></td>
-                <td data-label="Submitted By"><a href="#" class="producer-filter-link" onclick="event.preventDefault(); window.setProducerFilter('${p.submittedBy}', '${submitterDisplay.replace(/'/g, "\\'").replace(/"/g, '&quot;')}')">${submitterDisplay}</a></td>
+                <td data-label="Story Title" class="col-story-title"><a href="proposal?id=${p.id}&view=admin" class="story-title-link">${titleDisplay}</a></td>
+                <td data-label="Submitted By"><a href="#" class="producer-filter-link" onclick="event.preventDefault(); window.setProducerFilter('${p.submittedBy || ''}', '${safeEsc(submitterDisplay)}')">${submitterDisplay}</a></td>
                 <td data-label="Actions">
                     <div style="display: flex; gap: 0.5rem; flex-wrap: nowrap; align-items: center;">
                         <a href="proposal?id=${p.id}&view=admin" class="btn-admin-cell primary">Review</a>
                         <button class="btn-admin-cell success" onclick="window.handleProposalAction('${p.id}', 'accept')">Accept</button>
                         <button class="btn-admin-cell warning" onclick="window.handleProposalAction('${p.id}', 'reject')">Reject</button>
-                        ${canDelete ? `<button class="btn-admin-cell danger" onclick="window.deleteProposal('${p.id}', '${p.story_title.replace(/'/g, "\\'").replace(/"/g, '&quot;')}')">Delete</button>` : ''}
+                        ${canDelete ? `<button class="btn-admin-cell danger" onclick="window.deleteProposal('${p.id}', '${safeEsc(titleDisplay)}')">Delete</button>` : ''}
                     </div>
                 </td>
             `;
@@ -390,24 +541,25 @@ function renderProposals(proposals, canDelete, refreshSidebar = true) {
     if (currentPages.commissioned < 1) currentPages.commissioned = 1;
 
     if (accepted.length === 0) {
-        commTableBody.innerHTML = '<tr><td colspan="5" class="table-empty-msg">No commissioned stories.</td></tr>';
+        commTableBody.innerHTML = `<tr><td colspan="5" class="table-empty-msg">${isSearching ? 'No matching commissioned stories.' : 'No commissioned stories.'}</td></tr>`;
         document.getElementById('commissionedViewMoreContainer').style.display = 'none';
     } else {
         const startIndex = (currentPages.commissioned - 1) * PAGE_SIZE;
         const toShow = accepted.slice(startIndex, startIndex + PAGE_SIZE);
         toShow.forEach(p => {
             const tr = document.createElement('tr');
-            const submitterDisplay = (p.submittedByName && p.submittedBySurname) ? `${p.submittedByName} ${p.submittedBySurname}` : (p.historicalSubmitterName || p.producerName || p.producer || p.submittedByName || p.submittedByEmail);
+            const titleDisplay = String(p.story_title || 'Untitled');
+            const submitterDisplay = String(((p.submittedByName && p.submittedBySurname) ? `${p.submittedByName} ${p.submittedBySurname}` : (p.historicalSubmitterName || p.producerName || p.producer || p.submittedByName || p.submittedByEmail)) || 'Unknown');
             tr.innerHTML = `
                 <td data-label="Comm #">${renderCommNumberHtml(p.commissionNumber)}</td>
                 <td data-label="Story Title">
                     <div style="display: flex; align-items: center; gap: 0.5rem;">
-                        <a href="proposal?id=${p.id}&view=admin" class="story-title-link">${p.story_title}</a>
+                        <a href="proposal?id=${p.id}&view=admin" class="story-title-link">${titleDisplay}</a>
                         <a href="commission_agreement.html?id=${p.id}" target="_blank" title="Commission Agreement" style="text-decoration: none; font-size: 1.1rem; transition: opacity 0.2s; opacity: 0.85;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.85'">⚖️</a>
-                        <button type="button" onclick="window.viewStoryLegalForms('${p.id}', '${p.commissionNumber || ''}', '${(p.story_title || 'Untitled').replace(/'/g, "\\'")}')" title="View contributor releases and legal forms" style="background: none; border: none; font-size: 1.05rem; cursor: pointer; padding: 0; opacity: 0.85; transition: opacity 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.85'">📑</button>
+                        <button type="button" onclick="window.viewStoryLegalForms('${p.id}', '${p.commissionNumber || ''}', '${safeEsc(titleDisplay)}')" title="View contributor releases and legal forms" style="background: none; border: none; font-size: 1.05rem; cursor: pointer; padding: 0; opacity: 0.85; transition: opacity 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.85'">📑</button>
                     </div>
                 </td>
-                <td data-label="Producer" class="col-producer"><a href="#" class="producer-filter-link" onclick="event.preventDefault(); window.setProducerFilter('${p.submittedBy}', '${submitterDisplay.replace(/'/g, "\\'").replace(/"/g, '&quot;')}')">${submitterDisplay}</a></td>
+                <td data-label="Producer" class="col-producer"><a href="#" class="producer-filter-link" onclick="event.preventDefault(); window.setProducerFilter('${p.submittedBy || ''}', '${safeEsc(submitterDisplay)}')">${submitterDisplay}</a></td>
                 <td data-label="Actions">
                     <div style="display: flex; gap: 0.5rem; flex-wrap: nowrap; align-items: center;">
                         <a href="proposal?id=${p.id}&view=admin" class="btn-admin-cell secondary">Preview</a>
@@ -436,7 +588,7 @@ function renderProposals(proposals, canDelete, refreshSidebar = true) {
 
     // 3. Paid Stories (Delivered)
     paidTableBody.innerHTML = '';
-    const paid = filtered.filter(p => p.status && p.status.toLowerCase() === 'paid');
+    const paid = filtered.filter(p => p.status && (p.status.toLowerCase() === 'paid' || p.status.toLowerCase() === 'delivered'));
     paid.sort((a, b) => {
         const hasCommA = a.commissionNumber && a.commissionNumber.toString().trim() !== '—';
         const hasCommB = b.commissionNumber && b.commissionNumber.toString().trim() !== '—';
@@ -453,7 +605,7 @@ function renderProposals(proposals, canDelete, refreshSidebar = true) {
     if (currentPages.paid < 1) currentPages.paid = 1;
 
     if (paid.length === 0) {
-        paidTableBody.innerHTML = '<tr><td colspan="5" class="table-empty-msg">No delivered stories.</td></tr>';
+        paidTableBody.innerHTML = `<tr><td colspan="5" class="table-empty-msg">${isSearching ? 'No matching delivered stories.' : 'No delivered stories.'}</td></tr>`;
         document.getElementById('paidViewMoreContainer').style.display = 'none';
     } else {
         const startIndex = (currentPages.paid - 1) * PAGE_SIZE;
@@ -468,28 +620,34 @@ function renderProposals(proposals, canDelete, refreshSidebar = true) {
                     if (d && !rawTxList.includes(d)) rawTxList.push(d);
                 });
             }
+            const seenFormatted = new Set();
             const formattedTxLinks = rawTxList
                 .map(d => formatDate(d))
-                .filter(f => f && f !== '—')
+                .filter(f => {
+                    if (!f || f === '—' || seenFormatted.has(f)) return false;
+                    seenFormatted.add(f);
+                    return true;
+                })
                 .map((formatted, idx) => `<a href="#" onclick="event.preventDefault(); window.setTxDateFilter('${formatted}')" style="color: var(--primary); text-decoration: underline;" title="${idx > 0 ? 'Repeat broadcast episode' : 'View all stories for this episode'}">${formatted}${idx > 0 ? ' <span style="font-size: 0.75rem; color: var(--text-muted); text-decoration: none;">(Repeat)</span>' : ''}</a>`);
             const txDateDisplay = formattedTxLinks.length > 0
                 ? formattedTxLinks.join('<br>')
                 : paidDate;
-            const submitterDisplay = (p.submittedByName && p.submittedBySurname) ? `${p.submittedByName} ${p.submittedBySurname}` : (p.historicalSubmitterName || p.producerName || p.producer || p.submittedByName || p.submittedByEmail);
+            const titleDisplay = String(p.story_title || 'Untitled');
+            const submitterDisplay = String(((p.submittedByName && p.submittedBySurname) ? `${p.submittedByName} ${p.submittedBySurname}` : (p.historicalSubmitterName || p.producerName || p.producer || p.submittedByName || p.submittedByEmail)) || 'Unknown');
             tr.innerHTML = `
                 <td data-label="Comm #">${renderCommNumberHtml(p.commissionNumber)}</td>
                 <td data-label="Story Title">
                     <div style="display: flex; align-items: center; gap: 0.5rem;">
-                        <a href="proposal?id=${p.id}&view=admin" class="story-title-link">${p.story_title}</a>
+                        <a href="proposal?id=${p.id}&view=admin" class="story-title-link">${titleDisplay}</a>
                         <a href="commission_agreement.html?id=${p.id}" target="_blank" title="Commission Agreement" style="text-decoration: none; font-size: 1.1rem; transition: opacity 0.2s; opacity: 0.85;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.85'">⚖️</a>
                     </div>
                 </td>
                 <td data-label="TX Date">${txDateDisplay}</td>
-                <td data-label="Producer" class="col-producer"><a href="#" class="producer-filter-link" onclick="event.preventDefault(); window.setProducerFilter('${p.submittedBy}', '${submitterDisplay.replace(/'/g, "\\'").replace(/"/g, '&quot;')}')">${submitterDisplay}</a></td>
+                <td data-label="Producer" class="col-producer"><a href="#" class="producer-filter-link" onclick="event.preventDefault(); window.setProducerFilter('${p.submittedBy || ''}', '${safeEsc(submitterDisplay)}')">${submitterDisplay}</a></td>
                 <td data-label="Actions">
                     <div style="display: flex; gap: 0.5rem; flex-wrap: nowrap; align-items: center;">
                         <a href="proposal?id=${p.id}&view=admin" class="btn-admin-cell secondary">Full Report</a>
-                        <button class="btn-admin-cell info" onclick="window.editBroadcastDate('${p.id}', '${p.story_title.replace(/'/g, "\\'").replace(/"/g, '&quot;')}')">Edit TX Date</button>
+                        <button class="btn-admin-cell info" onclick="window.editBroadcastDate('${p.id}', '${safeEsc(titleDisplay)}')">Edit TX Dates</button>
                         <button class="btn-admin-cell warning" onclick="window.handleProposalAction('${p.id}', 'revert')">Revert</button>
                     </div>
                 </td>
@@ -526,7 +684,7 @@ function renderProposals(proposals, canDelete, refreshSidebar = true) {
         if (currentPages.decommissioned < 1) currentPages.decommissioned = 1;
 
         if (decommissioned.length === 0) {
-            decompTableBody.innerHTML = '<tr><td colspan="6" class="table-empty-msg">No decommissioned stories.</td></tr>';
+            decompTableBody.innerHTML = `<tr><td colspan="6" class="table-empty-msg">${isSearching ? 'No matching decommissioned stories.' : 'No decommissioned stories.'}</td></tr>`;
             document.getElementById('decommissionedViewMoreContainer').style.display = 'none';
         } else {
             const startIndex = (currentPages.decommissioned - 1) * PAGE_SIZE;
@@ -534,14 +692,15 @@ function renderProposals(proposals, canDelete, refreshSidebar = true) {
             toShow.forEach(p => {
                 const tr = document.createElement('tr');
                 const decDate = formatDate(p.decommissionedAt);
-                const submitterDisplay = (p.submittedByName && p.submittedBySurname) ? `${p.submittedByName} ${p.submittedBySurname}` : (p.historicalSubmitterName || p.producerName || p.producer || p.submittedByName || p.submittedByEmail);
+                const titleDisplay = String(p.story_title || 'Untitled');
+                const submitterDisplay = String(((p.submittedByName && p.submittedBySurname) ? `${p.submittedByName} ${p.submittedBySurname}` : (p.historicalSubmitterName || p.producerName || p.producer || p.submittedByName || p.submittedByEmail)) || 'Unknown');
                 const reason = p.decommissionReason ? p.decommissionReason : '<i>No reason provided</i>';
                 tr.innerHTML = `
                     <td data-label="Comm #">${renderCommNumberHtml(p.commissionNumber)}</td>
-                    <td data-label="Story Title" class="col-story-title"><a href="proposal?id=${p.id}&view=admin" class="story-title-link">${p.story_title}</a></td>
+                    <td data-label="Story Title" class="col-story-title"><a href="proposal?id=${p.id}&view=admin" class="story-title-link">${titleDisplay}</a></td>
                     <td data-label="Decommissioned Date">${decDate}</td>
-                    <td data-label="Reason" style="max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${p.decommissionReason || ''}">${reason}</td>
-                    <td data-label="Producer" class="col-producer"><a href="#" class="producer-filter-link" onclick="event.preventDefault(); window.setProducerFilter('${p.submittedBy}', '${submitterDisplay.replace(/'/g, "\\'").replace(/"/g, '&quot;')}')">${submitterDisplay}</a></td>
+                    <td data-label="Reason" style="max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${safeEsc(p.decommissionReason)}">${reason}</td>
+                    <td data-label="Producer" class="col-producer"><a href="#" class="producer-filter-link" onclick="event.preventDefault(); window.setProducerFilter('${p.submittedBy || ''}', '${safeEsc(submitterDisplay)}')">${submitterDisplay}</a></td>
                     <td data-label="Actions">
                         <button class="btn-admin-cell warning" onclick="window.handleProposalAction('${p.id}', 'revert')">Revert to Commissioned</button>
                     </td>
@@ -562,25 +721,21 @@ function renderProposals(proposals, canDelete, refreshSidebar = true) {
             }
         }
     }
+
+    // Keep all 4 table sections visible so every category is clearly filtered
+    ['proposals-section', 'commissioned-section', 'paid-section', 'decommissioned-section'].forEach(sectionId => {
+        const el = document.getElementById(sectionId);
+        if (el) el.style.display = '';
+    });
 }
 
 window.setProducerFilter = (uid, name) => {
     activeProducerFilter = uid;
-    document.getElementById('filterBar').style.display = 'flex';
-    document.getElementById('filterText').textContent = `Filtering by: ${name}`;
-    
-    // Show masquerade button only for Super Admin (Lezanne)
-    const masqBtn = document.getElementById('masqueradeBtn');
+    activeProducerFilterName = name || '';
+    currentPages = { pending: 1, commissioned: 1, paid: 1, decommissioned: 1 };
     checkAuth().then(user => {
-        const realEmail = (user?.realEmail || user?.email || '').toLowerCase();
-        if (masqBtn && realEmail === 'lezanne@carteblanche.co.za') {
-            masqBtn.style.display = 'inline-block';
-            masqBtn.dataset.uid = uid;
-            masqBtn.dataset.name = name;
-        } else if (masqBtn) {
-            masqBtn.style.display = 'none';
-        }
-        renderProposals(globalProposals, window.auth.isAdmin(user));
+        updateFilterBarUI(user);
+        renderProposals(globalProposals, window.auth.isAdmin(user), false);
     });
     window.scrollTo({ top: 0, behavior: 'smooth' });
 };
@@ -663,7 +818,10 @@ window.setTxDateFilter = async (txDate) => {
             storiesHtml += '<h4 style="margin-bottom: 0.8rem; color: var(--text-main); font-size: 1rem; font-weight: 600;">Stories in this Episode</h4>';
             storiesHtml += '<ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.5rem;">';
             stories.forEach(story => {
-                storiesHtml += `<li style="padding: 0.6rem 0.8rem; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); border-radius: var(--radius-sm); display: flex; align-items: center; gap: 0.8rem; transition: border-color 0.2s;"><span class="comm-num" style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600; min-width: 45px;">#${story.commissionNumber || '—'}</span> <a href="proposal?id=${story.id}&view=admin" target="_blank" class="story-title" style="color: var(--primary); text-decoration: none; font-weight: 500; cursor: pointer; transition: color 0.2s;" onmouseover="this.style.color='var(--primary-hover)'; this.style.textDecoration='underline'" onmouseout="this.style.color='var(--primary)'; this.style.textDecoration='none'">${story.story_title || 'Untitled'}</a></li>`;
+                const repeatBadge = story.isRepeat
+                    ? ' <span style="font-size: 0.72rem; padding: 0.15rem 0.45rem; border-radius: 999px; background: rgba(249, 115, 22, 0.14); color: #f97316; font-weight: 600; margin-left: auto;">Repeat</span>'
+                    : '';
+                storiesHtml += `<li style="padding: 0.6rem 0.8rem; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); border-radius: var(--radius-sm); display: flex; align-items: center; gap: 0.8rem; transition: border-color 0.2s;"><span class="comm-num" style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600; min-width: 45px;">#${story.commissionNumber || '—'}</span> <a href="proposal?id=${story.id}&view=admin" target="_blank" class="story-title" style="color: var(--primary); text-decoration: none; font-weight: 500; cursor: pointer; transition: color 0.2s;" onmouseover="this.style.color='var(--primary-hover)'; this.style.textDecoration='underline'" onmouseout="this.style.color='var(--primary)'; this.style.textDecoration='none'">${story.story_title || 'Untitled'}</a>${repeatBadge}</li>`;
             });
             storiesHtml += '</ul></div>';
         }
@@ -698,18 +856,32 @@ window.setTxDateFilter = async (txDate) => {
 
 window.clearFilters = () => {
     activeProducerFilter = null;
+    activeProducerFilterName = '';
     activeTxDateFilter = null;
-    document.getElementById('filterBar').style.display = 'none';
+    activeSearchResultIds = null;
+    activeSearchParams = null;
+    activeSearchSummary = '';
+    searchRequestSeq++;
+    currentPages = { pending: 1, commissioned: 1, paid: 1, decommissioned: 1 };
+
+    const searchInput = document.getElementById('globalSearchInput');
+    if (searchInput) searchInput.value = '';
+    document.querySelectorAll('.filter-input').forEach(inp => { inp.value = ''; });
+    const resultsContainer = document.getElementById('searchResults');
+    if (resultsContainer) resultsContainer.classList.add('hidden');
+
     checkAuth().then(user => {
-        renderProposals(globalProposals, window.auth.isAdmin(user));
+        updateFilterBarUI(user);
+        renderProposals(globalProposals, window.auth.isAdmin(user), false);
     });
 };
 
 window.clearProducerFilter = () => {
     activeProducerFilter = null;
-    document.getElementById('filterBar').style.display = 'none';
+    activeProducerFilterName = '';
     checkAuth().then(user => {
-        renderProposals(globalProposals, window.auth.isAdmin(user));
+        updateFilterBarUI(user);
+        renderProposals(globalProposals, window.auth.isAdmin(user), false);
     });
 };
 
@@ -744,11 +916,12 @@ function formatDate(timestamp) {
 
 function updateStats(proposals) {
     if (!proposals) return;
+    const list = proposals === globalProposals ? getFilteredProposals(proposals) : proposals;
     
-    const pending = proposals.filter(p => p.status && p.status.toLowerCase() === 'pending').length;
-    const accepted = proposals.filter(p => p.status && p.status.toLowerCase() === 'accepted').length;
-    const paid = proposals.filter(p => p.status && p.status.toLowerCase() === 'paid').length;
-    const decommissioned = proposals.filter(p => p.status && p.status.toLowerCase() === 'decommissioned').length;
+    const pending = list.filter(p => p.status && p.status.toLowerCase() === 'pending').length;
+    const accepted = list.filter(p => p.status && p.status.toLowerCase() === 'accepted').length;
+    const paid = list.filter(p => p.status && (p.status.toLowerCase() === 'paid' || p.status.toLowerCase() === 'delivered')).length;
+    const decommissioned = list.filter(p => p.status && p.status.toLowerCase() === 'decommissioned').length;
 
     const pEl = document.getElementById('proposalCount');
     const aEl = document.getElementById('commissionedCount');
@@ -817,33 +990,131 @@ window.handleProposalAction = async (id, action) => {
     await executeProposalAction(id, action);
 };
 
-window.editBroadcastDate = async (id, currentTitle) => {
-    const dateInput = document.createElement('input');
-    dateInput.type = 'date';
-    dateInput.style.position = 'fixed';
-    dateInput.style.opacity = '0';
-    dateInput.style.pointerEvents = 'none';
-    document.body.appendChild(dateInput);
+function toIsoDateValue(d) {
+    if (!d) return '';
+    if (typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d.trim())) return d.trim();
+    const date = d._seconds ? new Date(d._seconds * 1000) : new Date(d);
+    if (isNaN(date.getTime())) return '';
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+}
 
-    dateInput.onchange = async () => {
-        const newDate = dateInput.value;
-        if (newDate) {
-            await executeProposalAction(id, 'update-date', { txDate: newDate });
-        }
-        document.body.removeChild(dateInput);
-    };
+const txDatesModal = document.getElementById('txDatesModal');
+const txDatesForm = document.getElementById('txDatesForm');
+const txRepeatDatesList = document.getElementById('txRepeatDatesList');
+const addRepeatTxDateBtn = document.getElementById('addRepeatTxDateBtn');
 
-    dateInput.onblur = () => {
-        setTimeout(() => { if(dateInput.parentNode) document.body.removeChild(dateInput); }, 1000);
-    };
-
-    if (typeof dateInput.showPicker === 'function') {
-        dateInput.showPicker();
-    } else {
-        dateInput.focus();
-        dateInput.click();
+function renderEmptyRepeatState() {
+    if (!txRepeatDatesList) return;
+    if (txRepeatDatesList.querySelectorAll('.tx-repeat-row').length === 0) {
+        txRepeatDatesList.innerHTML = '<div class="tx-repeat-empty" style="font-size: 0.85rem; color: var(--text-muted); padding: 0.65rem 0.8rem; border: 1px dashed var(--border); border-radius: var(--radius-sm); text-align: center;">No repeat broadcast dates added yet.</div>';
     }
+}
+
+function addRepeatDateRow(initialValue = '', shouldFocus = false) {
+    if (!txRepeatDatesList) return;
+    const emptyMsg = txRepeatDatesList.querySelector('.tx-repeat-empty');
+    if (emptyMsg) emptyMsg.remove();
+
+    const row = document.createElement('div');
+    row.className = 'tx-repeat-row';
+    row.style.cssText = 'display: flex; align-items: center; gap: 0.6rem;';
+
+    const input = document.createElement('input');
+    input.type = 'date';
+    input.className = 'tx-repeat-date-input';
+    input.value = toIsoDateValue(initialValue);
+    input.style.cssText = 'flex: 1;';
+
+    const removeBtn = document.createElement('button');
+    removeBtn.type = 'button';
+    removeBtn.className = 'btn-soft';
+    removeBtn.title = 'Remove repeat date';
+    removeBtn.textContent = 'Remove';
+    removeBtn.style.cssText = 'padding: 0.55rem 0.75rem; font-size: 0.8rem; color: var(--danger); border-color: rgba(239, 68, 68, 0.35);';
+    removeBtn.onclick = () => {
+        row.remove();
+        renderEmptyRepeatState();
+    };
+
+    row.appendChild(input);
+    row.appendChild(removeBtn);
+    txRepeatDatesList.appendChild(row);
+
+    if (shouldFocus) {
+        input.focus();
+    }
+}
+
+function closeTxDatesModal() {
+    if (txDatesModal) txDatesModal.classList.remove('active');
+}
+
+if (addRepeatTxDateBtn) {
+    addRepeatTxDateBtn.onclick = () => addRepeatDateRow('', true);
+}
+
+const txDatesCloseBtn = document.getElementById('txDatesModalCloseBtn');
+const txDatesCancelBtn = document.getElementById('txDatesModalCancelBtn');
+if (txDatesCloseBtn) txDatesCloseBtn.onclick = closeTxDatesModal;
+if (txDatesCancelBtn) txDatesCancelBtn.onclick = closeTxDatesModal;
+if (txDatesModal) {
+    txDatesModal.addEventListener('click', (e) => {
+        if (e.target === txDatesModal) closeTxDatesModal();
+    });
+}
+
+window.editBroadcastDate = async (id, currentTitle) => {
+    const proposal = globalProposals.find(p => p.id === id);
+    if (!txDatesModal || !proposal) return;
+
+    document.getElementById('txDatesProposalId').value = id;
+    const labelEl = document.getElementById('txDatesStoryLabel');
+    if (labelEl) {
+        const commPrefix = proposal.commissionNumber ? `#${proposal.commissionNumber} — ` : '';
+        labelEl.textContent = `${commPrefix}${proposal.story_title || currentTitle || 'Untitled Story'}`;
+    }
+
+    const primaryIso = toIsoDateValue(proposal.txDate || (Array.isArray(proposal.txDates) ? proposal.txDates[0] : ''));
+    document.getElementById('txPrimaryDate').value = primaryIso;
+
+    if (txRepeatDatesList) {
+        txRepeatDatesList.innerHTML = '';
+        const allIsoDates = Array.isArray(proposal.txDates)
+            ? proposal.txDates.map(toIsoDateValue).filter(Boolean)
+            : [];
+        const repeatDates = Array.from(new Set(allIsoDates.filter(d => d !== primaryIso)));
+        if (repeatDates.length > 0) {
+            repeatDates.forEach(d => addRepeatDateRow(d, false));
+        } else {
+            renderEmptyRepeatState();
+        }
+    }
+
+    txDatesModal.classList.add('active');
 };
+
+if (txDatesForm) {
+    txDatesForm.onsubmit = async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('txDatesProposalId').value;
+        const primaryDate = document.getElementById('txPrimaryDate').value.trim();
+        const repeatInputs = Array.from(document.querySelectorAll('#txRepeatDatesList .tx-repeat-date-input'));
+        const repeatDates = repeatInputs.map(inp => inp.value.trim()).filter(Boolean);
+
+        const finalPrimary = primaryDate || repeatDates[0] || '';
+        const uniqueRepeats = Array.from(new Set(repeatDates.filter(d => d !== finalPrimary))).sort();
+        const txDates = finalPrimary ? [finalPrimary, ...uniqueRepeats] : [];
+
+        closeTxDatesModal();
+        await executeProposalAction(id, 'update-date', {
+            txDate: finalPrimary || null,
+            txDates
+        });
+    };
+}
 
 async function executeProposalAction(id, action, extraData = {}) {
     loadingOverlay.classList.add('active');
@@ -862,7 +1133,7 @@ async function executeProposalAction(id, action, extraData = {}) {
         const result = await response.json();
         if (result.success) {
             let actionLabel = action === 'pay' ? 'Delivered' : (action === 'accept' ? 'Accepted' : action + 'ed');
-            if (action === 'update-date') actionLabel = 'Updated Date';
+            if (action === 'update-date') actionLabel = 'TX Dates Updated';
             if (action === 'revert') actionLabel = 'Reverted to Commissioned';
             if (action === 'revert-to-pending') actionLabel = `Reverted to Pending${result.freedCommNumber ? ` (Comm #${result.freedCommNumber} freed)` : ''}`;
             if (action === 'edit-commission') actionLabel = 'Commission Details Updated';

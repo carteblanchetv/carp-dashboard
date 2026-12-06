@@ -5087,11 +5087,19 @@ app.post('/api/admin/handle-proposal', express.json(), async (req, res) => {
       const existingDoc = await docRef.get();
       const existingData = existingDoc.data();
       const acc = existingData.acceptanceDetails || {};
+      const cleanPrimary = txDate ? String(txDate).trim() : null;
+      const existingRepeats = Array.isArray(existingData.txDates)
+        ? existingData.txDates.map(d => (d ? String(d).trim() : '')).filter(d => d && d !== existingData.txDate && d !== cleanPrimary)
+        : [];
+      const syncedTxDates = cleanPrimary
+        ? [cleanPrimary, ...Array.from(new Set(existingRepeats)).sort()]
+        : Array.from(new Set(existingRepeats)).sort();
       
       await docRef.update({ 
         status: 'paid',
         paidAt: admin.firestore.FieldValue.serverTimestamp(),
-        txDate: txDate || null,
+        txDate: cleanPrimary,
+        txDates: syncedTxDates,
         acceptanceDetails: {
             ...acc,
             deliveryDate: deliveryDate || acc.deliveryDate,
@@ -5113,10 +5121,49 @@ app.post('/api/admin/handle-proposal', express.json(), async (req, res) => {
       });
       res.json({ success: true });
     } else if (action === 'update-date') {
+      const existingDoc = await docRef.get();
+      if (!existingDoc.exists) return res.status(404).json({ success: false, error: 'Not found' });
+      const existingData = existingDoc.data() || {};
+
+      const toIso = (val) => {
+        if (!val) return null;
+        const str = String(val).trim();
+        if (!str) return null;
+        if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+        const parsed = new Date(str);
+        if (isNaN(parsed.getTime())) return str;
+        const y = parsed.getUTCFullYear();
+        const m = String(parsed.getUTCMonth() + 1).padStart(2, '0');
+        const d = String(parsed.getUTCDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      };
+
+      let primaryDate = toIso(txDate);
+      let finalTxDates = [];
+
+      if (Array.isArray(req.body.txDates)) {
+        const cleaned = req.body.txDates.map(toIso).filter(Boolean);
+        if (!primaryDate && cleaned.length > 0) {
+          primaryDate = cleaned[0];
+        }
+        const repeats = Array.from(new Set(cleaned.filter(d => d !== primaryDate))).sort();
+        finalTxDates = primaryDate ? [primaryDate, ...repeats] : repeats;
+      } else {
+        // Legacy single-date update: preserve any existing repeat dates
+        const existingPrimary = toIso(existingData.txDate);
+        const existingList = Array.isArray(existingData.txDates)
+          ? existingData.txDates.map(toIso).filter(Boolean)
+          : [];
+        const existingRepeats = existingList.filter(d => d !== existingPrimary && d !== primaryDate);
+        const uniqueRepeats = Array.from(new Set(existingRepeats)).sort();
+        finalTxDates = primaryDate ? [primaryDate, ...uniqueRepeats] : uniqueRepeats;
+      }
+
       await docRef.update({ 
-        txDate: txDate || null
+        txDate: primaryDate || null,
+        txDates: finalTxDates
       });
-      res.json({ success: true });
+      res.json({ success: true, txDate: primaryDate || null, txDates: finalTxDates });
     } else if (action === 'revert-to-pending') {
       // Reverts an accepted story back to pending, freeing its commission number
       const existingDoc = await docRef.get();
@@ -5265,7 +5312,8 @@ app.post('/api/admin/handle-proposal', express.json(), async (req, res) => {
       await docRef.update({ 
         status: 'accepted',
         paidAt: null,
-        txDate: null
+        txDate: null,
+        txDates: []
       });
       res.json({ success: true });
     } else if (action === 'update-sensitivity') {
@@ -6077,12 +6125,14 @@ app.get('/api/episode-data', async (req, res) => {
     propSnap.docs.forEach(doc => {
       const p = doc.data();
       const d1 = formatD(p.txDate) || (p.txDate ? String(p.txDate).trim() : null);
-      const dList = Array.isArray(p.txDates) ? p.txDates.map(d => formatD(d) || (d ? String(d).trim() : null)) : [];
+      const dList = Array.isArray(p.txDates) ? p.txDates.map(d => formatD(d) || (d ? String(d).trim() : null)).filter(Boolean) : [];
       if (d1 === targetFormatted || dList.includes(targetFormatted) || p.txDate === rawTxDate) {
+        const primaryFormatted = d1 || dList[0] || null;
         stories.push({
           id: doc.id,
           commissionNumber: p.commissionNumber || '—',
-          story_title: p.story_title || 'Untitled'
+          story_title: p.story_title || 'Untitled',
+          isRepeat: Boolean(primaryFormatted && primaryFormatted !== targetFormatted)
         });
       }
     });
