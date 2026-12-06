@@ -463,3 +463,259 @@
 [2026-12-06 10:20:44] 
 [2026-12-06 10:20:44] Microsoft Graph email import cycle completed successfully.
 [2026-12-06 10:20:44] Changes detected. Syncing...
+[2026-12-06 10:20:44] [main e1845ae] auto-sync: 2026-12-06 10:21
+[2026-12-06 10:20:44]  1 file changed, 70 insertions(+), 140 deletions(-)
+[2026-12-06 10:20:44] To https://github.com/carteblanchetv/carp-dashboard.git
+[2026-12-06 10:20:44]    6ee4b2c..e1845ae  main -> main
+[2026-12-06 10:20:44] Sync complete.
+[2026-12-06 10:50:44] Running Microsoft Graph Email Importer...
+[2026-12-06 10:50:44] Starting Graph API Email Importer... Mode: LIVE
+[2026-12-06 10:50:44] Fetching messages from Microsoft Graph...
+[2026-12-06 10:50:44] Fetching messages from Microsoft Graph...
+[2026-12-06 10:50:44] Found 59 email(s) since 1 May 2026 to check.
+[2026-12-06 10:50:44] Skipping duplicate: "Red_Saturday_Donate_One_Save_Three" from Nadia Turner <media@wcbs.org.za> (received: 2026-12-03T11:08:02Z)
+[2026-12-06 10:50:44] Skipping duplicate: "Re: Reference: LOR001" from Rameez Lorgat <rameez.lorgat@yahoo.com> (received: 2026-12-03T11:16:59Z)
+[2026-12-06 10:50:44] Skipping duplicate: "Goverment hospital." from Andre Gates <andregates33@gmail.com> (received: 2026-12-03T11:17:17Z)
+[2026-12-06 10:50:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-03T11:21:39Z)
+[2026-12-06 10:50:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-03T11:23:19Z)
+[2026-12-06 10:50:44] Skipping duplicate: "Re:  F260902/922, F260902/882" from Andre Barnard <andre_barnard@ymail.com> (received: 2026-12-03T11:32:00Z)
+[2026-12-06 10:50:44] Skipping duplicate: "Re: URGENT: 107 dBA Structural Infrastructure Noise Violation GÇô Suburb of Gillitts - F260902/922, F260902/882" from Heyter Kotze <heyterk8@gmail.com> (received: 2026-12-03T11:33:12Z)
+[2026-12-06 10:50:44] Skipping duplicate: "Re:  F260902/922, F260902/882" from Christine Barnard <barnardchristine@rocketmail.com> (received: 2026-12-03T11:36:03Z)
+[2026-12-06 10:50:44] Skipping duplicate: "Re:  F260902/922, F260902/882" from Christine Barnard <barnardchristine@rocketmail.com> (received: 2026-12-03T11:54:35Z)
+[2026-12-06 10:50:44] Skipping duplicate: "My story" from Constance Sanelisiwe Gumede <csgcomputers8@hotmail.com> (received: 2026-12-03T12:58:30Z)
+[2026-12-06 10:50:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-03T12:58:31Z)
+[2026-12-06 10:50:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-03T13:18:08Z)
+[2026-12-06 10:50:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-03T13:31:54Z)
+[2026-12-06 10:50:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-03T13:33:20Z)
+[2026-12-06 10:50:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-03T13:34:01Z)
+[2026-12-06 10:50:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-03T15:42:39Z)
+[2026-12-06 10:50:44] Skipping duplicate: "Re: Reference: LOR001" from Rameez Lorgat <rameez.lorgat@yahoo.com> (received: 2026-12-03T16:14:47Z)
+[2026-12-06 10:50:44] Skipping duplicate: "URGENT FORMAL COMPLAINT: Disability Claim Delays, Loan Collections and Lapse of Debt Protection Cover Re: DP26PW90 : - FNBREF#204014871" from Emile Diamond <emile.giha@gmail.com> (received: 2026-12-03T20:19:33Z)
+[2026-12-06 10:50:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-03T21:44:51Z)
+[2026-12-06 10:50:44] Skipping duplicate: "Hospital horror" from nanilethu zimba <nanile2zimba@gmail.com> (received: 2026-12-04T05:21:36Z)
+[2026-12-06 10:50:44] Skipping duplicate: "Re: Urgent assistance needed" from Nicolene Willemse <nwillemse2703@gmail.com> (received: 2026-12-04T05:31:09Z)
+[2026-12-06 10:50:44] Skipping duplicate: "523389 is your verification code" from TikTok <register@account.tiktok.com> (received: 2026-12-04T06:07:41Z)
+[2026-12-06 10:50:44] Skipping duplicate: "Kings Children's Home, EL" from j4tuw <j4tuw@proton.me> (received: 2026-12-04T06:36:59Z)
+[2026-12-06 10:50:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-04T07:11:15Z)
+[2026-12-06 10:50:44] Skipping duplicate: "TikTok for Business Verification help" from TikTok For Business <no-reply@ads-service.tiktok.com> (received: 2026-12-04T08:07:36Z)
+[2026-12-06 10:50:44] Skipping duplicate: "Fans invent the official Milk + Cookies festival cookie" from DJ Hardy <dj.hardy@arxna.com> (received: 2026-12-04T09:17:43Z)
+[2026-12-06 10:50:44] Skipping duplicate: "FW: URGENT: Formal Letter of Demand & Alberton Speaks Community Petition 2026 GÇô Handed to the Executive Mayor Today | ENOUGH IS ENOUGH" from Carolyn Cookson <CCookson@growthpoint.co.za> (received: 2026-12-04T09:25:52Z)
+[2026-12-06 10:50:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-04T09:54:46Z)
+[2026-12-06 10:50:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-04T09:54:49Z)
+[2026-12-06 10:50:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-04T09:55:25Z)
+[2026-12-06 10:50:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-04T09:55:28Z)
+[2026-12-06 10:50:44] Skipping duplicate: "Zant+¬ Neethling of beyond named first Haute Pursuit Award winner" from JHP <info@jhpr.co.za> (received: 2026-12-04T12:09:51Z)
+[2026-12-06 10:50:44] Skipping duplicate: "read this" from Tanya Debeer <tanyadebeer39@gmail.com> (received: 2026-12-04T12:52:13Z)
+[2026-12-06 10:50:44] Skipping duplicate: "DOCUMENTED EXPOS+ë: SAPS Forced 32-Year Veteran With Huntington's Disease to Pick Up Trash in Sun Until He Died on Duty GÇô 6-Year-Old Autistic Son Cut Off Medical Aid & Abandoned (Sasolburg)" from Tanya Debeer <tanyadebeer39@gmail.com> (received: 2026-12-04T13:40:53Z)
+[2026-12-06 10:50:44] Skipping duplicate: "Story Idea: Kabza De Small, A-Reece, Kelvin Momo and Nasty C Join Let's Be Friends +ù Ciirco Loko" from Nash Chikazunga <nash@arxna.com> (received: 2026-12-04T13:55:20Z)
+[2026-12-06 10:50:44] Skipping duplicate: "Story Tip-Off: Male Domestic Abuse Survivor Ignored by Lebowakgomo Police Despite 9 Cases & Medical Proof" from Lesufi Lesufi <llesufi@yahoo.com> (received: 2026-12-04T14:36:53Z)
+[2026-12-06 10:50:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-04T15:15:17Z)
+[2026-12-06 10:50:44] Skipping duplicate: "Funeral Home Negligence GÇô Both Parents' Remains Found in Storage Unit in Parow Valley, Cape Town" from Chantelle Lesar <chantelle.lesar@gmail.com> (received: 2026-12-04T17:03:05Z)
+[2026-12-06 10:50:44] Skipping duplicate: "Re: Story Idea: Kabza De Small, A-Reece, Kelvin Momo and Nasty C Join Let's Be Friends +ù Ciirco Loko" from Nash Chikazunga <nash@arxna.com> (received: 2026-12-04T17:15:32Z)
+[2026-12-06 10:50:44] Skipping duplicate: "Re: Water ." from Nathan Swarts <nathanswarts986@gmail.com> (received: 2026-12-04T23:51:36Z)
+[2026-12-06 10:50:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-05T02:25:24Z)
+[2026-12-06 10:50:44] Skipping duplicate: "Re: URGENT: 107 dBA Structural Infrastructure Noise Violation GÇô Suburb of Gillitts - F260902/922, F260902/882" from Eservices <Eservices@durban.gov.za> (received: 2026-12-05T05:32:20Z)
+[2026-12-06 10:50:44] Skipping backend spam/quarantine email: "Quarantine Message Notification" from e-Purifier Support <Postmaster@e-Purifier.com>
+[2026-12-06 10:50:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-05T07:34:16Z)
+[2026-12-06 10:50:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-05T07:34:19Z)
+[2026-12-06 10:50:44] Skipping duplicate: "Re: Water ." from Nathan Swarts <nathanswarts986@gmail.com> (received: 2026-12-05T07:41:18Z)
+[2026-12-06 10:50:44] Skipping duplicate: "REQUEST FOR INVESTIGATIVE ASSISTANCE GÇô Alleged Fraudulent Sale and Dispossession of Two Family Properties in Umlazi, Durban" from Sbongile Radebe <sbongiler554@gmail.com> (received: 2026-12-05T09:05:56Z)
+[2026-12-06 10:50:44] Skipping duplicate: "Re: Urgent assistance needed" from Nicolene Willemse <nwillemse2703@gmail.com> (received: 2026-12-05T11:47:34Z)
+[2026-12-06 10:50:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-05T11:48:55Z)
+[2026-12-06 10:50:44] Skipping duplicate: "Kings Children Home" from Hanri Bosch <han3bosch@gmail.com> (received: 2026-12-05T12:53:55Z)
+[2026-12-06 10:50:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-05T13:06:24Z)
+[2026-12-06 10:50:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-05T16:10:38Z)
+[2026-12-06 10:50:44] Skipping duplicate: "Re: ELECTRIC WHEELCHAIR AND BIKE SCAM " from Rose Eedes <rose@roseeedes.co.za> (received: 2026-12-05T16:16:00Z)
+[2026-12-06 10:50:44] Skipping duplicate: "Fwd: Kings children home East London" from Cindy Mauer <cindymauer75@gmail.com> (received: 2026-12-05T19:06:34Z)
+[2026-12-06 10:50:44] Skipping duplicate: "The Kidnappings of Jos+¬ Fernandes and Philip Dias" from Sonya Fernandes <sonyafernandes19@gmail.com> (received: 2026-12-05T19:43:23Z)
+[2026-12-06 10:50:44] Skipping duplicate: "Carte Blanche, V-¦rify D-+cum-¦nts t-+ r-¦c-¦iv-¦ p-¦y-+uts" from Meta Creators <noreply@mail.jazz.co> (received: 2026-12-05T21:30:40Z)
+[2026-12-06 10:50:44] Skipping duplicate: "Treatment if the elderly" from Mohammed Adam <001madam@gmail.com> (received: 2026-12-06T06:33:43Z)
+[2026-12-06 10:50:44] 
+[2026-12-06 10:50:44] Processing: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com>
+[2026-12-06 10:50:44] Identified formType: dstv_tipoff
+[2026-12-06 10:50:44] Failed to process attachment mimi_updated_book_synopsis.docx: GaxiosError: {
+[2026-12-06 10:50:44]   "error": {
+[2026-12-06 10:50:44]     "code": 404,
+[2026-12-06 10:50:44]     "message": "The specified bucket does not exist.",
+[2026-12-06 10:50:44]     "errors": [
+[2026-12-06 10:50:44]       {
+[2026-12-06 10:50:44]         "message": "The specified bucket does not exist.",
+[2026-12-06 10:50:44]         "domain": "global",
+[2026-12-06 10:50:44]         "reason": "notFound"
+[2026-12-06 10:50:44]       }
+[2026-12-06 10:50:44]     ]
+[2026-12-06 10:50:44]   }
+[2026-12-06 10:50:44] }
+[2026-12-06 10:50:44] System.Management.Automation.RemoteException
+[2026-12-06 10:50:44]     at Gaxios._request (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\gaxios\build\src\gaxios.js:142:23)
+[2026-12-06 10:50:44]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[2026-12-06 10:50:44]     at async JWT.requestAsync (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\google-auth-library\build\src\auth\oauth2client.js:429:18)
+[2026-12-06 10:50:44]     at async Upload.makeRequest (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\@google-cloud\storage\build\cjs\src\resumable-upload.js:824:21)
+[2026-12-06 10:50:44]     at async uri.retries (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\@google-cloud\storage\build\cjs\src\resumable-upload.js:461:29)
+[2026-12-06 10:50:44]     at async Upload.createURIAsync (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\@google-cloud\storage\build\cjs\src\resumable-upload.js:458:21) {
+[2026-12-06 10:50:44]   config: {
+[2026-12-06 10:50:44]     method: 'POST',
+[2026-12-06 10:50:44]     url: 'https://storage.googleapis.com/upload/storage/v1/b/cb-deliverables.appspot.com/o?name=submissions%2Fdstv_tipoff%2F1796547094329_mimi_updated_book_synopsis.docx&uploadType=resumable',
+[2026-12-06 10:50:44]     params: {
+[2026-12-06 10:50:44]       name: 'submissions/dstv_tipoff/1796547094329_mimi_updated_book_synopsis.docx',
+[2026-12-06 10:50:44]       uploadType: 'resumable'
+[2026-12-06 10:50:44]     },
+[2026-12-06 10:50:44]     data: {},
+[2026-12-06 10:50:44]     headers: {
+[2026-12-06 10:50:44]       'User-Agent': 'gcloud-node-storage/7.19.0 google-api-nodejs-client/9.15.1',
+[2026-12-06 10:50:44]       'x-goog-api-client': 'gl-node/24.14.1 gccl/7.19.0-CJS gccl-invocation-id/0cf7a097-ac35-4688-aab4-f8e5d2278397',
+[2026-12-06 10:50:44]       'X-Upload-Content-Type': 'application/octet-stream',
+[2026-12-06 10:50:44]       Authorization: '<<REDACTED> - See `errorRedactor` option in `gaxios` for configuration>.',
+[2026-12-06 10:50:44]       'Content-Type': 'application/json'
+[2026-12-06 10:50:44]     },
+[2026-12-06 10:50:44]     validateStatus: [Function (anonymous)],
+[2026-12-06 10:50:44]     paramsSerializer: [Function: paramsSerializer],
+[2026-12-06 10:50:44]     body: '{}',
+[2026-12-06 10:50:44]     responseType: 'unknown',
+[2026-12-06 10:50:44]     errorRedactor: [Function: defaultErrorRedactor]
+[2026-12-06 10:50:44]   },
+[2026-12-06 10:50:44]   response: {
+[2026-12-06 10:50:44]     config: {
+[2026-12-06 10:50:44]       method: 'POST',
+[2026-12-06 10:50:44]       url: 'https://storage.googleapis.com/upload/storage/v1/b/cb-deliverables.appspot.com/o?name=submissions%2Fdstv_tipoff%2F1796547094329_mimi_updated_book_synopsis.docx&uploadType=resumable',
+[2026-12-06 10:50:44]       params: [Object],
+[2026-12-06 10:50:44]       data: {},
+[2026-12-06 10:50:44]       headers: [Object],
+[2026-12-06 10:50:44]       validateStatus: [Function (anonymous)],
+[2026-12-06 10:50:44]       paramsSerializer: [Function: paramsSerializer],
+[2026-12-06 10:50:44]       body: '{}',
+[2026-12-06 10:50:44]       responseType: 'unknown',
+[2026-12-06 10:50:44]       errorRedactor: [Function: defaultErrorRedactor]
+[2026-12-06 10:50:44]     },
+[2026-12-06 10:50:44]     data: '{\n' +
+[2026-12-06 10:50:44]       '  "error": {\n' +
+[2026-12-06 10:50:44]       '    "code": 404,\n' +
+[2026-12-06 10:50:44]       '    "message": "The specified bucket does not exist.",\n' +
+[2026-12-06 10:50:44]       '    "errors": [\n' +
+[2026-12-06 10:50:44]       '      {\n' +
+[2026-12-06 10:50:44]       '        "message": "The specified bucket does not exist.",\n' +
+[2026-12-06 10:50:44]       '        "domain": "global",\n' +
+[2026-12-06 10:50:44]       '        "reason": "notFound"\n' +
+[2026-12-06 10:50:44]       '      }\n' +
+[2026-12-06 10:50:44]       '    ]\n' +
+[2026-12-06 10:50:44]       '  }\n' +
+[2026-12-06 10:50:44]       '}\n',
+[2026-12-06 10:50:44]     headers: {
+[2026-12-06 10:50:44]       'alt-svc': 'h3=":443"; ma=2592000,h3-29=":443"; ma=2592000',
+[2026-12-06 10:50:44]       'cache-control': 'no-cache, no-store, max-age=0, must-revalidate',
+[2026-12-06 10:50:44]       'content-length': '247',
+[2026-12-06 10:50:44]       'content-type': 'text/html; charset=UTF-8',
+[2026-12-06 10:50:44]       date: 'Sun, 06 Dec 2026 08:51:35 GMT',
+[2026-12-06 10:50:44]       expires: 'Mon, 01 Jan 1990 00:00:00 GMT',
+[2026-12-06 10:50:44]       pragma: 'no-cache',
+[2026-12-06 10:50:44]       server: 'UploadServer',
+[2026-12-06 10:50:44]       vary: 'Origin, X-Origin',
+[2026-12-06 10:50:44]       'x-goog-gcs-base-ts': '1a24a8d2bfa',
+[2026-12-06 10:50:44]       'x-guploader-uploadid': 'AFy3sg2-8AnDOu5EyX0hB5sawVHvTnpp7efUkC24k-wRac7AXYq4xRflzgRVqIdp6fowoPrCeZp6aglcFTsvFBJCUCwQbTj9aONMhiELwR8VzPI'
+[2026-12-06 10:50:44]     },
+[2026-12-06 10:50:44]     status: 404,
+[2026-12-06 10:50:44]     statusText: 'Not Found',
+[2026-12-06 10:50:44]     request: {
+[2026-12-06 10:50:44]       responseURL: 'https://storage.googleapis.com/upload/storage/v1/b/cb-deliverables.appspot.com/o?name=submissions%2Fdstv_tipoff%2F1796547094329_mimi_updated_book_synopsis.docx&uploadType=resumable'
+[2026-12-06 10:50:44]     }
+[2026-12-06 10:50:44]   },
+[2026-12-06 10:50:44]   error: undefined,
+[2026-12-06 10:50:44]   status: 404,
+[2026-12-06 10:50:44]   Symbol(gaxios-gaxios-error): '6.7.1'
+[2026-12-06 10:50:44] }
+[2026-12-06 10:50:44] Failed to process attachment 01_sample_introduction_and_chapters_1-3.docx: GaxiosError: {
+[2026-12-06 10:50:44]   "error": {
+[2026-12-06 10:50:44]     "code": 404,
+[2026-12-06 10:50:44]     "message": "The specified bucket does not exist.",
+[2026-12-06 10:50:44]     "errors": [
+[2026-12-06 10:50:44]       {
+[2026-12-06 10:50:44]         "message": "The specified bucket does not exist.",
+[2026-12-06 10:50:44]         "domain": "global",
+[2026-12-06 10:50:44]         "reason": "notFound"
+[2026-12-06 10:50:44]       }
+[2026-12-06 10:50:44]     ]
+[2026-12-06 10:50:44]   }
+[2026-12-06 10:50:44] }
+[2026-12-06 10:50:44] System.Management.Automation.RemoteException
+[2026-12-06 10:50:44]     at Gaxios._request (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\gaxios\build\src\gaxios.js:142:23)
+[2026-12-06 10:50:44]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[2026-12-06 10:50:44]     at async JWT.requestAsync (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\google-auth-library\build\src\auth\oauth2client.js:429:18)
+[2026-12-06 10:50:44]     at async Upload.makeRequest (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\@google-cloud\storage\build\cjs\src\resumable-upload.js:824:21)
+[2026-12-06 10:50:44]     at async uri.retries (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\@google-cloud\storage\build\cjs\src\resumable-upload.js:461:29)
+[2026-12-06 10:50:44]     at async Upload.createURIAsync (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\@google-cloud\storage\build\cjs\src\resumable-upload.js:458:21) {
+[2026-12-06 10:50:44]   config: {
+[2026-12-06 10:50:44]     method: 'POST',
+[2026-12-06 10:50:44]     url: 'https://storage.googleapis.com/upload/storage/v1/b/cb-deliverables.appspot.com/o?name=submissions%2Fdstv_tipoff%2F1796547095525_01_sample_introduction_and_chapters_1-3.docx&uploadType=resumable',
+[2026-12-06 10:50:44]     params: {
+[2026-12-06 10:50:44]       name: 'submissions/dstv_tipoff/1796547095525_01_sample_introduction_and_chapters_1-3.docx',
+[2026-12-06 10:50:44]       uploadType: 'resumable'
+[2026-12-06 10:50:44]     },
+[2026-12-06 10:50:44]     data: {},
+[2026-12-06 10:50:44]     headers: {
+[2026-12-06 10:50:44]       'User-Agent': 'gcloud-node-storage/7.19.0 google-api-nodejs-client/9.15.1',
+[2026-12-06 10:50:44]       'x-goog-api-client': 'gl-node/24.14.1 gccl/7.19.0-CJS gccl-invocation-id/dd55d9c1-cf13-4dbe-86f6-ea10ac6bf193',
+[2026-12-06 10:50:44]       'X-Upload-Content-Type': 'application/octet-stream',
+[2026-12-06 10:50:44]       Authorization: '<<REDACTED> - See `errorRedactor` option in `gaxios` for configuration>.',
+[2026-12-06 10:50:44]       'Content-Type': 'application/json'
+[2026-12-06 10:50:44]     },
+[2026-12-06 10:50:44]     validateStatus: [Function (anonymous)],
+[2026-12-06 10:50:44]     paramsSerializer: [Function: paramsSerializer],
+[2026-12-06 10:50:44]     body: '{}',
+[2026-12-06 10:50:44]     responseType: 'unknown',
+[2026-12-06 10:50:44]     errorRedactor: [Function: defaultErrorRedactor]
+[2026-12-06 10:50:44]   },
+[2026-12-06 10:50:44]   response: {
+[2026-12-06 10:50:44]     config: {
+[2026-12-06 10:50:44]       method: 'POST',
+[2026-12-06 10:50:44]       url: 'https://storage.googleapis.com/upload/storage/v1/b/cb-deliverables.appspot.com/o?name=submissions%2Fdstv_tipoff%2F1796547095525_01_sample_introduction_and_chapters_1-3.docx&uploadType=resumable',
+[2026-12-06 10:50:44]       params: [Object],
+[2026-12-06 10:50:44]       data: {},
+[2026-12-06 10:50:44]       headers: [Object],
+[2026-12-06 10:50:44]       validateStatus: [Function (anonymous)],
+[2026-12-06 10:50:44]       paramsSerializer: [Function: paramsSerializer],
+[2026-12-06 10:50:44]       body: '{}',
+[2026-12-06 10:50:44]       responseType: 'unknown',
+[2026-12-06 10:50:44]       errorRedactor: [Function: defaultErrorRedactor]
+[2026-12-06 10:50:44]     },
+[2026-12-06 10:50:44]     data: '{\n' +
+[2026-12-06 10:50:44]       '  "error": {\n' +
+[2026-12-06 10:50:44]       '    "code": 404,\n' +
+[2026-12-06 10:50:44]       '    "message": "The specified bucket does not exist.",\n' +
+[2026-12-06 10:50:44]       '    "errors": [\n' +
+[2026-12-06 10:50:44]       '      {\n' +
+[2026-12-06 10:50:44]       '        "message": "The specified bucket does not exist.",\n' +
+[2026-12-06 10:50:44]       '        "domain": "global",\n' +
+[2026-12-06 10:50:44]       '        "reason": "notFound"\n' +
+[2026-12-06 10:50:44]       '      }\n' +
+[2026-12-06 10:50:44]       '    ]\n' +
+[2026-12-06 10:50:44]       '  }\n' +
+[2026-12-06 10:50:44]       '}\n',
+[2026-12-06 10:50:44]     headers: {
+[2026-12-06 10:50:44]       'alt-svc': 'h3=":443"; ma=2592000,h3-29=":443"; ma=2592000',
+[2026-12-06 10:50:44]       'cache-control': 'no-cache, no-store, max-age=0, must-revalidate',
+[2026-12-06 10:50:44]       'content-length': '247',
+[2026-12-06 10:50:44]       'content-type': 'text/html; charset=UTF-8',
+[2026-12-06 10:50:44]       date: 'Sun, 06 Dec 2026 08:51:36 GMT',
+[2026-12-06 10:50:44]       expires: 'Mon, 01 Jan 1990 00:00:00 GMT',
+[2026-12-06 10:50:44]       pragma: 'no-cache',
+[2026-12-06 10:50:44]       server: 'UploadServer',
+[2026-12-06 10:50:44]       vary: 'Origin, X-Origin',
+[2026-12-06 10:50:44]       'x-goog-gcs-base-ts': '1a24a8d2deb',
+[2026-12-06 10:50:44]       'x-guploader-uploadid': 'AFy3sg2lG0cS72SgMLQUgDQeRE6JVER_HE87Nb6F74BNBmMOq7javsIwoKLa0xoheSUjiLPQA3HBDTZjgLvjR3yL8LC25I7x6Fec9gAYOWq_pA'
+[2026-12-06 10:50:44]     },
+[2026-12-06 10:50:44]     status: 404,
+[2026-12-06 10:50:44]     statusText: 'Not Found',
+[2026-12-06 10:50:44]     request: {
+[2026-12-06 10:50:44]       responseURL: 'https://storage.googleapis.com/upload/storage/v1/b/cb-deliverables.appspot.com/o?name=submissions%2Fdstv_tipoff%2F1796547095525_01_sample_introduction_and_chapters_1-3.docx&uploadType=resumable'
+[2026-12-06 10:50:44]     }
+[2026-12-06 10:50:44]   },
+[2026-12-06 10:50:44]   error: undefined,
+[2026-12-06 10:50:44]   status: 404,
+[2026-12-06 10:50:44]   Symbol(gaxios-gaxios-error): '6.7.1'
+[2026-12-06 10:50:44] }
+[2026-12-06 10:50:44] Saved submission successfully to Firestore: submissions/cPbQSw5zUY8Cxoo8DY82
+[2026-12-06 10:50:44] Marked email as read on Microsoft Graph.
+[2026-12-06 10:50:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-06T08:44:15Z)
+[2026-12-06 10:50:44] 
+[2026-12-06 10:50:44] Microsoft Graph email import cycle completed successfully.
+[2026-12-06 10:50:44] Changes detected. Syncing...
