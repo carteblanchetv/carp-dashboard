@@ -1,5 +1,5 @@
 // Firebase Authentication Logic
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { 
     getAuth, 
     GoogleAuthProvider, 
@@ -9,19 +9,19 @@ import {
     signInWithEmailAndPassword,
     browserLocalPersistence,
     setPersistence
-} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js?v=5.1.0";
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { 
     initializeFirestore, 
     persistentLocalCache, 
     persistentMultipleTabManager, 
     doc, 
     getDoc 
-} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { 
     initializeAppCheck, 
     CustomProvider 
-} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app-check.js";
-import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-functions.js";
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check.js";
+import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
 
 // ... (config remains same)
 const firebaseConfig = {

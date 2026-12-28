@@ -13,7 +13,7 @@ import {
     embedSignatureSafe,
     normalizeDateForInput,
     getActiveProducerEmail
-} from './form_submission_helper.js?v=5.4.3';
+} from './form_submission_helper.js?v=5.5.0';
 import { openShareModal, downloadAndSharePDF } from './share_helper.js?v=5.4.3';
 
 document.addEventListener('DOMContentLoaded', () => {

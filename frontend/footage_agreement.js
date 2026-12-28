@@ -95,7 +95,137 @@ document.addEventListener('DOMContentLoaded', () => {
     window.deleteExistingFile = deleteExistingFile;
 
     const INITIAL_ROWS = 15;
-    const DEFAULT_CONTACT = "As per attached agreement";
+    const DEFAULT_CONTACT = "";
+    let signedAgreementContacts = [];
+
+    function normalizeSourceName(val) {
+        if (!val || typeof val !== 'string') return '';
+        const primary = val.split(/[\u25B8\u25BA\u25B6\u2192>]/)[0];
+        return primary
+            .normalize('NFC')
+            .toLowerCase()
+            .replace(/[^a-z0-9\s]/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+    }
+
+    function lookupSignedAgreementContact(source, commissionNumber = '', storyName = '') {
+        const normSource = normalizeSourceName(source);
+        if (!normSource || normSource.length < 2 || signedAgreementContacts.length === 0) return null;
+
+        const commStr = String(commissionNumber || '').trim();
+        const storyStr = String(storyName || '').trim().toLowerCase();
+        let best = null;
+        let bestScore = 0;
+
+        for (const entry of signedAgreementContacts) {
+            if (!entry.contact) continue;
+            let nameScore = 0;
+            for (const n of (entry.normNames || [])) {
+                if (n === normSource) {
+                    nameScore = Math.max(nameScore, 100);
+                } else if (normSource.length >= 4 && n.length >= 4 && (n.includes(normSource) || normSource.includes(n))) {
+                    nameScore = Math.max(nameScore, 70);
+                }
+            }
+            if (nameScore === 0) continue;
+
+            let score = nameScore;
+            if (commStr && entry.commissionNumber && entry.commissionNumber === commStr) score += 30;
+            if (storyStr && entry.storyName && (entry.storyName.includes(storyStr) || storyStr.includes(entry.storyName))) score += 15;
+            if (entry.status === 'APPROVED') score += 10;
+            if (entry.email) score += 20;
+            else if (entry.phone) score += 10;
+
+            if (score > bestScore) {
+                bestScore = score;
+                best = entry;
+            }
+        }
+        return best;
+    }
+
+    function markContactNeedsManual(contactInput, needed) {
+        if (!contactInput) return;
+        if (needed) {
+            contactInput.style.borderColor = '#f59e0b';
+            contactInput.style.backgroundColor = 'rgba(245, 158, 11, 0.08)';
+            contactInput.placeholder = 'Enter contact manually';
+            contactInput.title = 'No signed Footage Agreement email found for this Source — please enter manually.';
+        } else {
+            contactInput.style.borderColor = '';
+            contactInput.style.backgroundColor = '';
+            contactInput.placeholder = 'Auto-filled or enter manually';
+            contactInput.title = contactInput.dataset.autoFilled === 'true' ? 'Auto-filled from signed Footage Agreement' : '';
+        }
+    }
+
+    function applyAgreementContactToRow(row, commissionNumber = '', storyName = '') {
+        const sourceInput = row.querySelector('input[name="source[]"]');
+        const contactInput = row.querySelector('input[name="contact[]"]');
+        if (!sourceInput || !contactInput) return false;
+
+        const sourceVal = sourceInput.value.trim();
+        if (!sourceVal) {
+            markContactNeedsManual(contactInput, false);
+            return false;
+        }
+
+        const currentContact = contactInput.value.trim();
+        const canOverwrite = !currentContact || contactInput.dataset.autoFilled === 'true' || /^as per attached agreement$/i.test(currentContact);
+        const match = lookupSignedAgreementContact(sourceVal, commissionNumber, storyName);
+
+        if (match && match.contact && canOverwrite) {
+            contactInput.value = match.contact;
+            contactInput.dataset.autoFilled = 'true';
+            markContactNeedsManual(contactInput, false);
+            return true;
+        }
+        if (!contactInput.value.trim()) {
+            contactInput.dataset.autoFilled = '';
+            markContactNeedsManual(contactInput, true);
+        } else {
+            markContactNeedsManual(contactInput, false);
+        }
+        return false;
+    }
+
+    async function fetchSignedAgreementContacts() {
+        try {
+            const token = await window.auth.getIdToken();
+            const res = await fetch('/api/footage-agreement-contacts', {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const result = await res.json();
+            if (result.success && Array.isArray(result.agreements)) {
+                signedAgreementContacts = result.agreements;
+            }
+        } catch (err) {
+            console.warn('Could not load signed footage agreement contacts:', err);
+        }
+    }
+
+    function sanitizePdfText(value) {
+        if (value === null || value === undefined) return '';
+        if (typeof value === 'object') return '';
+        return String(value)
+            .normalize('NFC')
+            .replace(/[\u25B8\u25BA\u25B6\u2192\u279C\u27A4\u203A\u00BB]/g, '>')
+            .replace(/[\u25C2\u25C4\u25C0\u2190\u2039\u00AB]/g, '<')
+            .replace(/[\u2018\u2019\u201A\u201B\u2032]/g, "'")
+            .replace(/[\u201C\u201D\u201E\u201F\u2033]/g, '"')
+            .replace(/[\u2010-\u2015\u2212]/g, '-')
+            .replace(/\u2026/g, '...')
+            .replace(/[\u2022\u2023\u2219\u25E6\u00B7]/g, '-')
+            .replace(/\u00D7/g, 'x')
+            .replace(/\u00F7/g, '/')
+            .replace(/\u2122/g, '(TM)')
+            .replace(/\u00A9/g, '(c)')
+            .replace(/\u00AE/g, '(R)')
+            .replace(/[\u00A0\u2000-\u200A\u202F\u205F\u3000]/g, ' ')
+            .replace(/[\u00AD\u200B-\u200D\uFEFF]/g, '')
+            .replace(/[^\x09\x0A\x0D\x20-\x7E\xA1-\xFF]/g, '');
+    }
 
     function formatTimecode(input) {
         let val = input.value.replace(/\D/g, '');
@@ -145,7 +275,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <td><input type="text" name="clip_name[]" class="table-input"></td>
             <td><input type="text" name="description[]" class="table-input"></td>
             <td><input type="text" name="source[]" class="table-input"></td>
-            <td><input type="text" name="contact[]" class="table-input" value="${DEFAULT_CONTACT}"></td>
+            <td><input type="text" name="contact[]" class="table-input" value="" placeholder="Auto-filled or enter manually"></td>
             <td><select name="agreement[]" class="table-input"><option value="Yes">Yes</option><option value="No">No</option></select></td>
             <td><input type="text" name="tc_in[]" class="table-input tc-input" placeholder="00:00:00"></td>
             <td><input type="text" name="tc_out[]" class="table-input tc-input" placeholder="00:00:00"></td>
@@ -155,6 +285,19 @@ document.addEventListener('DOMContentLoaded', () => {
             <td><select name="resale[]" class="table-input"><option value="Yes">Yes</option><option value="No" selected>No</option></select></td>
             <td><button type="button" class="remove-btn" title="Remove">&times;</button></td>
         `;
+        const sourceInput = row.querySelector('input[name="source[]"]');
+        const contactInput = row.querySelector('input[name="contact[]"]');
+        if (sourceInput && contactInput) {
+            ['blur', 'change'].forEach(evt => {
+                sourceInput.addEventListener(evt, () => {
+                    applyAgreementContactToRow(row, row.dataset.commissionNumber || '', row.dataset.storyName || '');
+                });
+            });
+            contactInput.addEventListener('input', () => {
+                contactInput.dataset.autoFilled = '';
+                markContactNeedsManual(contactInput, !contactInput.value.trim() && !!sourceInput.value.trim());
+            });
+        }
         const tcIn = row.querySelector('input[name="tc_in[]"]');
         const tcOut = row.querySelector('input[name="tc_out[]"]');
         const durField = row.querySelector('input[name="duration[]"]');
@@ -203,7 +346,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         row.querySelector('input[name="clip_name[]"]').value = item.clip_name;
                         row.querySelector('input[name="description[]"]').value = item.description;
                         row.querySelector('input[name="source[]"]').value = item.source;
-                        row.querySelector('input[name="contact[]"]').value = item.contact;
+                        row.querySelector('input[name="contact[]"]').value = typeof item.contact === 'string' ? item.contact : '';
                         row.querySelector('select[name="agreement[]"]').value = item.agreement;
                         row.querySelector('input[name="tc_in[]"]').value = item.tc_in;
                         row.querySelector('input[name="tc_out[]"]').value = item.tc_out;
@@ -249,8 +392,9 @@ document.addEventListener('DOMContentLoaded', () => {
     
     addRowBtn.addEventListener('click', createRow);
     
-    // Auto-fetch stories on load since section is now always visible
+    // Auto-fetch stories and signed agreement contacts on load
     fetchStories();
+    fetchSignedAgreementContacts();
 
     if (refreshStoriesBtn) {
         refreshStoriesBtn.addEventListener('click', (e) => {
@@ -368,15 +512,36 @@ document.addEventListener('DOMContentLoaded', () => {
             headerRow.querySelector('.remove-btn').addEventListener('click', () => { headerRow.remove(); });
             fragment.appendChild(headerRow);
 
+            let autoFilledCount = 0;
+            let missingContactCount = 0;
+
             story.footage.forEach((item, idx) => {
                 const row = createRow(fragment); // createRow appends to fragment instead of tableBody
+                row.dataset.commissionNumber = story.commissionNumber || '';
+                row.dataset.storyName = story.storyName || '';
                 // Populate row
                 try {
                     if (item.type) row.querySelector('select[name="type[]"]').value = item.type;
                     if (item.clip_name) row.querySelector('input[name="clip_name[]"]').value = item.clip_name;
                     if (item.description) row.querySelector('input[name="description[]"]').value = item.description;
                     if (item.source) row.querySelector('input[name="source[]"]').value = item.source;
-                    if (item.contact) row.querySelector('input[name="contact[]"]').value = item.contact;
+                    const contactInput = row.querySelector('input[name="contact[]"]');
+                    if (typeof item.contact === 'string' && item.contact.trim() && !/^as per attached agreement$/i.test(item.contact.trim())) {
+                        contactInput.value = item.contact.trim();
+                        if (item._contactSource === 'signed_agreement') {
+                            contactInput.dataset.autoFilled = 'true';
+                            autoFilledCount++;
+                        }
+                        markContactNeedsManual(contactInput, false);
+                    } else {
+                        const matched = applyAgreementContactToRow(row, story.commissionNumber || '', story.storyName || '');
+                        if (matched) {
+                            autoFilledCount++;
+                        } else {
+                            missingContactCount++;
+                            markContactNeedsManual(contactInput, true);
+                        }
+                    }
                     if (item.agreement) row.querySelector('select[name="agreement[]"]').value = item.agreement;
                     if (item.tc_in) row.querySelector('input[name="tc_in[]"]').value = item.tc_in;
                     if (item.tc_out) row.querySelector('input[name="tc_out[]"]').value = item.tc_out;
@@ -397,8 +562,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 tableBody.appendChild(fragment);
             }
 
-            importStatus.textContent = `Successfully imported ${story.footage.length} entries from "${story.storyName}".`;
-            setTimeout(() => { importStatus.textContent = ''; }, 5000);
+            let statusMsg = `Imported ${story.footage.length} entries from "${story.storyName}".`;
+            if (autoFilledCount > 0) statusMsg += ` ${autoFilledCount} contact(s) auto-filled from signed Footage Agreements.`;
+            if (missingContactCount > 0) statusMsg += ` ${missingContactCount} row(s) had no signed agreement contact — please enter Contact manually (highlighted in amber).`;
+            importStatus.textContent = statusMsg;
+            setTimeout(() => { importStatus.textContent = ''; }, missingContactCount > 0 ? 12000 : 5000);
         } catch (err) {
             console.error('CRITICAL IMPORT ERROR:', err);
             alert('A critical error occurred during import: ' + err.message);
@@ -444,8 +612,8 @@ document.addEventListener('DOMContentLoaded', () => {
         doc.autoTable({
             startY: 50, theme: 'plain', styles: { fontSize: 9, cellPadding: 1, overflow: 'linebreak' },
             body: [
-                ['TX Date:', form.tx_date.value, 'Season:', form.season.value, 'Episode:', form.episode.value],
-                ['UID Number:', form.uid_number.value, 'Duration:', form.total_duration.value, '', '']
+                ['TX Date:', sanitizePdfText(form.tx_date.value), 'Season:', sanitizePdfText(form.season.value), 'Episode:', sanitizePdfText(form.episode.value)],
+                ['UID Number:', sanitizePdfText(form.uid_number.value), 'Duration:', sanitizePdfText(form.total_duration.value), '', '']
             ]
         });
 
@@ -455,7 +623,7 @@ document.addEventListener('DOMContentLoaded', () => {
         
         tableRows.forEach(tr => {
             if (tr.classList.contains('story-header-row')) {
-                const headerText = tr.cells[0].textContent.trim();
+                const headerText = sanitizePdfText(tr.cells[0].textContent.trim());
                 rows.push([{ 
                     content: headerText, 
                     colSpan: 12, 
@@ -476,7 +644,7 @@ document.addEventListener('DOMContentLoaded', () => {
             let hasData = false;
             
             inputs.forEach((input, index) => {
-                const val = (input.tagName === 'SELECT' ? input.options[input.selectedIndex].text : input.value) || '';
+                const val = sanitizePdfText((input.tagName === 'SELECT' ? input.options[input.selectedIndex].text : input.value) || '');
                 if (index === 1 && val) hasData = true; // Clip Name has data
                 if (index === 2 && val) hasData = true; // Description has data
                 rowData.push(val);
@@ -519,6 +687,26 @@ document.addEventListener('DOMContentLoaded', () => {
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
         console.log('Submit clicked.');
+
+        // Validate that every populated footage row has a Contact entry
+        const missingContacts = [];
+        document.querySelectorAll('#footageTableBody tr').forEach(tr => {
+            if (tr.classList.contains('story-header-row')) return;
+            const clipVal = tr.querySelector('input[name="clip_name[]"]')?.value.trim() || '';
+            const descVal = tr.querySelector('input[name="description[]"]')?.value.trim() || '';
+            const contactInput = tr.querySelector('input[name="contact[]"]');
+            if ((clipVal || descVal) && contactInput && !contactInput.value.trim()) {
+                markContactNeedsManual(contactInput, true);
+                missingContacts.push(contactInput);
+            }
+        });
+        if (missingContacts.length > 0) {
+            missingContacts[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+            missingContacts[0].focus();
+            alert(`${missingContacts.length} row(s) are missing Contact details (no signed Footage Agreement email was found for those sources). Please enter the Contact manually in the highlighted fields before submitting.`);
+            return;
+        }
+
         const submitBtn = document.getElementById('submitBtn');
         if (submitBtn) submitBtn.disabled = true;
         loadingOverlay.classList.add('active');

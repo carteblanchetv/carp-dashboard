@@ -749,7 +749,11 @@
         try {
             if (loadingOverlay) loadingOverlay.classList.add('active');
 
-            const resp = await fetch(`/api/get-form-for-countersign/${submissionId}`);
+            const authToken = (window.auth && typeof window.auth.getIdToken === 'function')
+                ? await window.auth.getIdToken().catch(() => null)
+                : null;
+            const fetchHeaders = authToken ? { 'Authorization': `Bearer ${authToken}` } : {};
+            const resp = await fetch(`/api/get-form-for-countersign/${encodeURIComponent(submissionId)}`, { headers: fetchHeaders });
             const data = await safeParseJson(resp);
             if (!data.success || !data.submission) {
                 throw new Error(data.error || 'Failed to load agreement');
@@ -789,7 +793,7 @@
                                     </p>
                                     <div style="display: flex; gap: 0.75rem; align-items: center; margin-top: 0.75rem; flex-wrap: wrap;">
                                         ${executedFile ? `
-                                            <a href="/api/get-submission-file?path=${encodeURIComponent(executedFile.storagePath)}&inline=true" target="_blank" class="add-btn" style="margin: 0; padding: 0.5rem 1rem; border-radius: 6px; font-weight: 700; font-size: 0.85rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem; background: #16a34a;">
+                                            <a href="/api/get-submission-file?id=${encodeURIComponent(submissionId)}&path=${encodeURIComponent(executedFile.storagePath)}&inline=true${authToken ? `&token=${encodeURIComponent(authToken)}` : ''}" target="_blank" class="add-btn" style="margin: 0; padding: 0.5rem 1rem; border-radius: 6px; font-weight: 700; font-size: 0.85rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem; background: #16a34a;">
                                                 <span>📄</span> View Executed PDF
                                             </a>
                                         ` : ''}

@@ -1,5 +1,43 @@
 import { fetchWithAuth, checkAuth } from './auth.js?v=5.1.1';
 
+function escapeHtml(str) {
+    if (str === null || str === undefined) return '';
+    return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    }[m]));
+}
+
+async function openAuthenticatedAttachment(storagePath, filename, inline) {
+    try {
+        const url = `/api/get-submission-file?path=${encodeURIComponent(storagePath)}&inline=${inline ? 'true' : 'false'}`;
+        const response = await fetchWithAuth(url, { skipCache: true });
+        if (!response.ok) {
+            const errText = await response.text().catch(() => '');
+            throw new Error(`Failed to fetch attachment (${response.status})${errText ? ': ' + errText.slice(0, 120) : ''}`);
+        }
+        const blob = await response.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        if (inline) {
+            window.open(blobUrl, '_blank', 'noopener,noreferrer');
+        } else {
+            const a = document.createElement('a');
+            a.href = blobUrl;
+            a.download = filename || 'attachment';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+        }
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+    } catch (err) {
+        console.error('Attachment error:', err);
+        alert(err.message || 'Unable to open attachment.');
+    }
+}
+
 const modal = document.getElementById('detailsModal');
 const closeBtn = document.getElementById('closeDetailsModalBtn');
 const cancelBtn = document.getElementById('cancelDetailsModalBtn');
@@ -63,7 +101,7 @@ async function loadSubmissions(user) {
             document.getElementById('submissionsList').innerHTML = `
                 <tr>
                     <td colspan="5" style="text-align: center; padding: 3rem; color: var(--danger);">
-                        ${result.error || 'Failed to load submissions.'}
+                        ${escapeHtml(result.error || 'Failed to load submissions.')}
                     </td>
                 </tr>
             `;
@@ -325,24 +363,24 @@ function renderSubmissions(submissions, user) {
             }
 
             const deleteButtonHtml = canDelete
-                ? `<button class="btn-admin-cell danger delete-submission-btn" data-id="${sub.id}" style="font-size: 0.7rem; padding: 0.4rem 0.8rem;">🗑️ Delete</button>`
+                ? `<button class="btn-admin-cell danger delete-submission-btn" data-id="${escapeHtml(sub.id)}" style="font-size: 0.7rem; padding: 0.4rem 0.8rem;">🗑️ Delete</button>`
                 : '';
 
             return `
                 <tr>
                     <td data-label="#" style="font-weight: 700; color: var(--text-muted); text-align: center;">${startIndex + index + 1}.</td>
                     <td data-label="Subject" style="font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 0;">
-                        <a href="#" class="view-details-link" data-id="${sub.id}" style="color: var(--primary); text-decoration: none;" title="${subject.replace(/"/g, '&quot;')}">
-                            ${subject}
+                        <a href="#" class="view-details-link" data-id="${escapeHtml(sub.id)}" style="color: var(--primary); text-decoration: none;" title="${escapeHtml(subject)}">
+                            ${escapeHtml(subject)}
                         </a>
                     </td>
-                    <td data-label="From" style="font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 0;" title="${fromName} (${sub.submittedByEmail || ''})">
-                        <strong>${fromName}</strong>${badgeHtml}
+                    <td data-label="From" style="font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 0;" title="${escapeHtml(fromName)} (${escapeHtml(sub.submittedByEmail || '')})">
+                        <strong>${escapeHtml(fromName)}</strong>${badgeHtml}
                     </td>
-                    <td data-label="Date Received" style="text-align: center; color: var(--text-muted); font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 0;">${dateText}</td>
+                    <td data-label="Date Received" style="text-align: center; color: var(--text-muted); font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 0;">${escapeHtml(dateText)}</td>
                     <td data-label="Actions" style="text-align: center;">
                         <div style="display: flex; gap: 0.5rem; justify-content: center; align-items: center;">
-                            <button class="btn-admin-cell secondary view-details-btn" data-id="${sub.id}" style="font-size: 0.7rem; padding: 0.4rem 0.8rem;">📄 View</button>
+                            <button class="btn-admin-cell secondary view-details-btn" data-id="${escapeHtml(sub.id)}" style="font-size: 0.7rem; padding: 0.4rem 0.8rem;">📄 View</button>
                             ${deleteButtonHtml}
                         </div>
                     </td>
@@ -391,29 +429,29 @@ function renderSubmissions(submissions, user) {
             }
 
             const deleteButtonHtml = canDelete
-                ? `<button class="btn-admin-cell danger delete-submission-btn" data-id="${sub.id}" style="font-size: 0.7rem; padding: 0.4rem 0.8rem;">🗑️ Delete</button>`
+                ? `<button class="btn-admin-cell danger delete-submission-btn" data-id="${escapeHtml(sub.id)}" style="font-size: 0.7rem; padding: 0.4rem 0.8rem;">🗑️ Delete</button>`
                 : '';
             
             const resolveButtonHtml = canDelete
-                ? `<button class="btn-admin-cell success resolve-submission-btn" data-id="${sub.id}" style="font-size: 0.7rem; padding: 0.4rem 0.8rem;">✅ Resolve</button>`
+                ? `<button class="btn-admin-cell success resolve-submission-btn" data-id="${escapeHtml(sub.id)}" style="font-size: 0.7rem; padding: 0.4rem 0.8rem;">✅ Resolve</button>`
                 : '';
 
             return `
                 <tr>
                     <td data-label="#" style="font-weight: 700; color: var(--text-muted); text-align: center;">${startIndex + index + 1}.</td>
-                    <td data-label="Actioned By" style="text-align: center; color: var(--text); font-weight: 600; font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 0;">${actionedByFirstName}</td>
+                    <td data-label="Actioned By" style="text-align: center; color: var(--text); font-weight: 600; font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 0;">${escapeHtml(actionedByFirstName)}</td>
                     <td data-label="Subject" style="font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 0;">
-                        <a href="#" class="view-details-link" data-id="${sub.id}" style="color: var(--primary); text-decoration: none;" title="${subject.replace(/"/g, '&quot;')}">
-                            ${subject}
+                        <a href="#" class="view-details-link" data-id="${escapeHtml(sub.id)}" style="color: var(--primary); text-decoration: none;" title="${escapeHtml(subject)}">
+                            ${escapeHtml(subject)}
                         </a>
                     </td>
-                    <td data-label="From" style="font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 0;" title="${fromName} (${sub.submittedByEmail || ''})">
-                        <strong>${fromName}</strong>${badgeHtml}
+                    <td data-label="From" style="font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 0;" title="${escapeHtml(fromName)} (${escapeHtml(sub.submittedByEmail || '')})">
+                        <strong>${escapeHtml(fromName)}</strong>${badgeHtml}
                     </td>
-                    <td data-label="Date Received" style="text-align: center; color: var(--text-muted); font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 0;">${dateText}</td>
+                    <td data-label="Date Received" style="text-align: center; color: var(--text-muted); font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 0;">${escapeHtml(dateText)}</td>
                     <td data-label="Actions" style="text-align: center;">
                         <div style="display: flex; gap: 0.5rem; justify-content: center; align-items: center;">
-                            <button class="btn-admin-cell secondary view-details-btn" data-id="${sub.id}" style="font-size: 0.7rem; padding: 0.4rem 0.8rem;">📄 View</button>
+                            <button class="btn-admin-cell secondary view-details-btn" data-id="${escapeHtml(sub.id)}" style="font-size: 0.7rem; padding: 0.4rem 0.8rem;">📄 View</button>
                             ${resolveButtonHtml}
                             ${deleteButtonHtml}
                         </div>
@@ -463,25 +501,25 @@ function renderSubmissions(submissions, user) {
             }
 
             const deleteButtonHtml = canDelete
-                ? `<button class="btn-admin-cell danger delete-submission-btn" data-id="${sub.id}" style="font-size: 0.7rem; padding: 0.4rem 0.8rem;">🗑️ Delete</button>`
+                ? `<button class="btn-admin-cell danger delete-submission-btn" data-id="${escapeHtml(sub.id)}" style="font-size: 0.7rem; padding: 0.4rem 0.8rem;">🗑️ Delete</button>`
                 : '';
 
             return `
                 <tr>
                     <td data-label="#" style="font-weight: 700; color: var(--text-muted); text-align: center;">${startIndex + index + 1}.</td>
-                    <td data-label="Actioned By" style="text-align: center; color: var(--text); font-weight: 600; font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 0;">${actionedByFirstName}</td>
+                    <td data-label="Actioned By" style="text-align: center; color: var(--text); font-weight: 600; font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 0;">${escapeHtml(actionedByFirstName)}</td>
                     <td data-label="Subject" style="font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 0;">
-                        <a href="#" class="view-details-link" data-id="${sub.id}" style="color: var(--primary); text-decoration: none;" title="${subject.replace(/"/g, '&quot;')}">
-                            ${subject}
+                        <a href="#" class="view-details-link" data-id="${escapeHtml(sub.id)}" style="color: var(--primary); text-decoration: none;" title="${escapeHtml(subject)}">
+                            ${escapeHtml(subject)}
                         </a>
                     </td>
-                    <td data-label="From" style="font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 0;" title="${fromName} (${sub.submittedByEmail || ''})">
-                        <strong>${fromName}</strong>${badgeHtml}
+                    <td data-label="From" style="font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 0;" title="${escapeHtml(fromName)} (${escapeHtml(sub.submittedByEmail || '')})">
+                        <strong>${escapeHtml(fromName)}</strong>${badgeHtml}
                     </td>
-                    <td data-label="Date Resolved" style="text-align: center; color: var(--text-muted); font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 0;">${dateText}</td>
+                    <td data-label="Date Resolved" style="text-align: center; color: var(--text-muted); font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 0;">${escapeHtml(dateText)}</td>
                     <td data-label="Actions" style="text-align: center;">
                         <div style="display: flex; gap: 0.5rem; justify-content: center; align-items: center;">
-                            <button class="btn-admin-cell secondary view-details-btn" data-id="${sub.id}" style="font-size: 0.7rem; padding: 0.4rem 0.8rem;">📄 View</button>
+                            <button class="btn-admin-cell secondary view-details-btn" data-id="${escapeHtml(sub.id)}" style="font-size: 0.7rem; padding: 0.4rem 0.8rem;">📄 View</button>
                             ${deleteButtonHtml}
                         </div>
                     </td>
@@ -674,20 +712,20 @@ function showDetails(sub, user) {
             bodyEl.innerHTML = `
                 <div style="display: flex; flex-direction: column; gap: 0.85rem; font-size: 0.95rem; line-height: 1.5;">
                     <div style="border-bottom: 1px solid var(--border); padding-bottom: 0.5rem;">
-                        <strong style="color: var(--primary);">Name:</strong> <span style="margin-left: 0.5rem; color: var(--text-main); font-weight: 500;">${details.name || '—'}</span>
+                        <strong style="color: var(--primary);">Name:</strong> <span style="margin-left: 0.5rem; color: var(--text-main); font-weight: 500;">${escapeHtml(details.name || '—')}</span>
                     </div>
                     <div style="border-bottom: 1px solid var(--border); padding-bottom: 0.5rem;">
-                        <strong style="color: var(--primary);">Surname:</strong> <span style="margin-left: 0.5rem; color: var(--text-main); font-weight: 500;">${details.lastName || '—'}</span>
+                        <strong style="color: var(--primary);">Surname:</strong> <span style="margin-left: 0.5rem; color: var(--text-main); font-weight: 500;">${escapeHtml(details.lastName || '—')}</span>
                     </div>
                     <div style="border-bottom: 1px solid var(--border); padding-bottom: 0.5rem;">
-                        <strong style="color: var(--primary);">Email:</strong> <span style="margin-left: 0.5rem; color: var(--text-main); font-weight: 500;">${details.email || '—'}</span>
+                        <strong style="color: var(--primary);">Email:</strong> <span style="margin-left: 0.5rem; color: var(--text-main); font-weight: 500;">${escapeHtml(details.email || '—')}</span>
                     </div>
                     <div style="border-bottom: 1px solid var(--border); padding-bottom: 0.5rem;">
-                        <strong style="color: var(--primary);">Contact Number:</strong> <span style="margin-left: 0.5rem; color: var(--text-main); font-weight: 500;">${details.phone || '—'}</span>
+                        <strong style="color: var(--primary);">Contact Number:</strong> <span style="margin-left: 0.5rem; color: var(--text-main); font-weight: 500;">${escapeHtml(details.phone || '—')}</span>
                     </div>
                     <div>
                         <strong style="color: var(--primary);">Summary:</strong>
-                        <div style="margin-top: 0.5rem; background: var(--bg-card); border-left: 4px solid var(--primary); padding: 0.75rem 1rem; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; font-style: italic; color: var(--text-main); line-height: 1.6;">${details.story || '—'}</div>
+                        <div style="margin-top: 0.5rem; background: var(--bg-card); border-left: 4px solid var(--primary); padding: 0.75rem 1rem; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; font-style: italic; color: var(--text-main); line-height: 1.6;">${escapeHtml(details.story || '—')}</div>
                     </div>
                 </div>
             `;
@@ -699,23 +737,28 @@ function showDetails(sub, user) {
         const attachmentsList = document.getElementById('modalAttachmentsList');
         if (type !== 'dstv_tipoff' && Array.isArray(activeSub.attachments) && activeSub.attachments.length > 0) {
             attachmentsGroup.style.display = 'block';
-            attachmentsList.innerHTML = activeSub.attachments.map(att => {
-                const downloadUrl = `/api/get-submission-file?path=${encodeURIComponent(att.storagePath)}&inline=false`;
-                const viewUrl = `/api/get-submission-file?path=${encodeURIComponent(att.storagePath)}&inline=true`;
-                return `
+            attachmentsList.innerHTML = activeSub.attachments.map((att, idx) => `
                     <div style="background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.5rem 1rem; display: flex; align-items: center; gap: 0.75rem;">
                         <span style="font-size: 1.25rem;">📎</span>
                         <div style="display: flex; flex-direction: column;">
-                            <span style="font-weight: 600; font-size: 0.85rem; color: var(--text-main); max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${att.filename || 'File'}</span>
+                            <span style="font-weight: 600; font-size: 0.85rem; color: var(--text-main); max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHtml(att.filename || 'File')}</span>
                             <div style="display: flex; gap: 0.5rem; margin-top: 0.15rem; font-size: 0.75rem;">
-                                <a href="${viewUrl}" target="_blank" style="color: var(--primary); text-decoration: none; font-weight: 700;">👁️ View</a>
+                                <a href="#" class="att-action-link" data-att-idx="${idx}" data-inline="true" style="color: var(--primary); text-decoration: none; font-weight: 700;">👁️ View</a>
                                 <span style="color: var(--text-muted);">|</span>
-                                <a href="${downloadUrl}" style="color: var(--primary); text-decoration: none; font-weight: 700;">📥 Download</a>
+                                <a href="#" class="att-action-link" data-att-idx="${idx}" data-inline="false" style="color: var(--primary); text-decoration: none; font-weight: 700;">📥 Download</a>
                             </div>
                         </div>
                     </div>
-                `;
-            }).join('');
+                `).join('');
+            attachmentsList.querySelectorAll('.att-action-link').forEach(link => {
+                link.addEventListener('click', (ev) => {
+                    ev.preventDefault();
+                    const att = activeSub.attachments[Number(link.getAttribute('data-att-idx'))];
+                    if (att && att.storagePath) {
+                        openAuthenticatedAttachment(att.storagePath, att.filename || 'attachment', link.getAttribute('data-inline') === 'true');
+                    }
+                });
+            });
         } else {
             attachmentsGroup.style.display = 'none';
             attachmentsList.innerHTML = '';
@@ -826,7 +869,7 @@ function showDetails(sub, user) {
             const borderStyle = isActive ? '1px solid var(--primary)' : '1px solid var(--border)';
 
             return `
-                <button class="nested-sub-tab" data-sub-id="${activeSub.id}" style="
+                <button class="nested-sub-tab" data-sub-id="${escapeHtml(activeSub.id)}" style="
                     display: inline-flex;
                     align-items: center;
                     justify-content: center;
@@ -841,8 +884,8 @@ function showDetails(sub, user) {
                     font-weight: 600;
                     cursor: pointer;
                     transition: all 0.2s ease;
-                " title="${tabSubject.replace(/"/g, '&quot;')}">
-                    ${tabLabel}
+                " title="${escapeHtml(tabSubject)}">
+                    ${escapeHtml(tabLabel)}
                 </button>
             `;
         }).join('');

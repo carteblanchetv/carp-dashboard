@@ -84,7 +84,7 @@ if (forgotPasswordLink) {
         emailLoginForm.style.display = 'none';
         forgotPasswordView.style.display = 'block';
         if (loginSubtitle) {
-            loginSubtitle.textContent = 'Reset your password via custom email destination.';
+            loginSubtitle.textContent = 'Enter your work email to receive a password reset link.';
         }
         const err = document.getElementById('errorMessage');
         if (err) err.style.display = 'none';
@@ -110,17 +110,15 @@ if (forgotPasswordForm) {
         e.preventDefault();
         
         const resetAccountEmail = document.getElementById('resetAccountEmail');
-        const resetDestinationEmail = document.getElementById('resetDestinationEmail');
         const btn = document.getElementById('forgotPasswordSubmitBtn');
         const err = document.getElementById('errorMessage');
         
-        if (!resetAccountEmail || !resetDestinationEmail || !btn) return;
+        if (!resetAccountEmail || !btn) return;
         
         const email = resetAccountEmail.value.trim();
-        const destinationEmail = resetDestinationEmail.value.trim();
         
-        if (!email || !destinationEmail) {
-            showError("Please fill in both fields.");
+        if (!email) {
+            showError("Please enter your account email address.");
             return;
         }
         
@@ -138,13 +136,13 @@ if (forgotPasswordForm) {
                 headers: {
                     'Content-Type': 'application/json'
                 },
-                body: JSON.stringify({ email, destinationEmail })
+                body: JSON.stringify({ email })
             });
             
             const res = await response.json();
             
             if (res.success) {
-                alert(`Password reset email successfully sent to ${destinationEmail}!`);
+                alert(res.message || `If an account exists for ${email}, a password reset link has been sent.`);
                 forgotPasswordForm.reset();
                 forgotPasswordView.style.display = 'none';
                 emailLoginForm.style.display = 'block';

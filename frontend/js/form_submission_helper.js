@@ -1,3 +1,44 @@
+import {
+    initFormPageImportAndStoryTools,
+    openLinkFormToStoryModal
+} from './import_signed_pdf.js?v=5.5.3';
+
+let lastSubmittedFormContext = null;
+
+// Automatically inject "Import Signed PDF" and "Link to Story" helpers on legal form pages
+initFormPageImportAndStoryTools();
+
+function attachSelectedProposalId(formData) {
+    try {
+        if (!formData || typeof formData.get !== 'function') return;
+        if (!formData.get('proposalId')) {
+            const urlPropId = new URLSearchParams(window.location.search).get('proposalId') || '';
+            const chosenId = (typeof window !== 'undefined' && window.__selectedLegalFormProposalId) || urlPropId;
+            if (chosenId) {
+                formData.append('proposalId', chosenId);
+            }
+        }
+    } catch (e) {}
+}
+
+async function captureSubmissionContextFromResponse(response, formData) {
+    if (!response || !response.ok) return;
+    try {
+        const cloned = response.clone();
+        const data = await cloned.json();
+        const subId = data.firestoreDocId || data.submissionId || data.id || (formData && formData.get && formData.get('submissionId')) || '';
+        const propId = data.proposalId || (formData && formData.get && formData.get('proposalId')) || (typeof window !== 'undefined' && window.__selectedLegalFormProposalId) || '';
+        const sTitle = data.storyTitle || (formData && formData.get && (formData.get('storyTitle') || formData.get('storyName'))) || (typeof window !== 'undefined' && window.__selectedLegalFormStoryTitle) || '';
+        const comm = data.commissionNumber || (formData && formData.get && formData.get('commissionNumber')) || (typeof window !== 'undefined' && window.__selectedLegalFormCommNum) || '';
+        lastSubmittedFormContext = {
+            submissionId: subId,
+            proposalId: propId,
+            storyTitle: sTitle,
+            commissionNumber: comm
+        };
+    } catch (e) {}
+}
+
 function isExternalGuestOrCoSigner() {
     try {
         const currentUser = window.auth?.getCurrentUser?.() || window.auth?.currentUser;
@@ -72,6 +113,7 @@ export async function submitLegalForm(formData) {
     };
 
     const targetUrl = endpointMap[formType] || '/api/submit-legal-form';
+    attachSelectedProposalId(formData);
 
     let response = null;
     if (!isExternalGuestOrCoSigner() && window.auth && typeof window.auth.fetchWithAuth === 'function') {
@@ -91,6 +133,7 @@ export async function submitLegalForm(formData) {
         });
     }
     if (response && response.ok) {
+        await captureSubmissionContextFromResponse(response, formData);
         notifyLegalFormsUpdated('SUBMITTED');
     }
     return response;
@@ -150,6 +193,7 @@ export async function getAgreementForCoSign(submissionId) {
  * Submits final co-signed agreement with both signatures
  */
 export async function completeCoSignedAgreement(formData) {
+    attachSelectedProposalId(formData);
     let response = null;
     // External co-signers submit directly via fetch without waiting for Firebase Auth initialization
     if (!isExternalGuestOrCoSigner() && window.auth && typeof window.auth.fetchWithAuth === 'function') {
@@ -169,6 +213,7 @@ export async function completeCoSignedAgreement(formData) {
         });
     }
     if (response && response.ok) {
+        await captureSubmissionContextFromResponse(response, formData);
         notifyLegalFormsUpdated('COMPLETED');
     }
     return response;
@@ -212,13 +257,17 @@ export function renderCoSignBanner(targetContainer, { title, subtitle, status = 
 /**
  * Renders an interactive success modal when a form has been submitted and emailed
  */
-export function showSubmissionSuccessModal({ title, message, recipients = [], pdfBlob = null, filename = '' }) {
+export function showSubmissionSuccessModal({ title, message, recipients = [], pdfBlob = null, filename = '', submissionId = '' }) {
     // Clean up any existing modal
     const existing = document.getElementById('submissionSuccessModal');
     if (existing) existing.remove();
 
     notifyLegalFormsUpdated('COMPLETED');
     const isCoSign = isExternalGuestOrCoSigner();
+    const resolvedSubId = submissionId || lastSubmittedFormContext?.submissionId || '';
+    const linkedPropId = lastSubmittedFormContext?.proposalId || '';
+    const linkedStoryTitle = lastSubmittedFormContext?.storyTitle || '';
+    const linkedComm = lastSubmittedFormContext?.commissionNumber || '';
 
     const recipientBadges = recipients.length > 0
         ? recipients.map(r => `
@@ -233,9 +282,22 @@ export function showSubmissionSuccessModal({ title, message, recipients = [], pd
         ? '🔒 Your signed agreement has been securely submitted and archived.' 
         : '🔒 The submission and PDF have also been securely encrypted and archived in the CARP Dashboard.';
 
+    const storyLinkSection = (!isCoSign && resolvedSubId) ? `
+        <div id="modalStoryLinkBox" style="background: ${linkedPropId ? 'rgba(16, 185, 129, 0.08)' : 'rgba(0, 143, 190, 0.06)'}; border: 1px solid ${linkedPropId ? 'rgba(16, 185, 129, 0.3)' : 'rgba(0, 143, 190, 0.25)'}; border-radius: var(--radius-md); padding: 0.75rem 1rem; margin-bottom: 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; text-align: left; flex-wrap: wrap;">
+            <div style="font-size: 0.84rem; color: var(--text-main); flex: 1; min-width: 180px;" id="modalStoryLinkStatus">
+                ${linkedPropId
+                    ? `📌 <strong>Linked to Story:</strong> ${linkedComm && linkedComm !== 'N/A' ? `#${linkedComm} &bull; ` : ''}${linkedStoryTitle || 'Selected Proposal'}`
+                    : `📌 <strong>Not yet linked to a story proposal.</strong> Attach this signed PDF to a story now:`}
+            </div>
+            <button type="button" id="modalLinkToStoryBtn" class="btn-soft" style="padding: 0.45rem 0.85rem; font-size: 0.8rem; font-weight: 700; background: var(--primary, #008fbe); color: #ffffff; border: none; border-radius: 6px; cursor: pointer; white-space: nowrap;">
+                ${linkedPropId ? 'Change Story' : '📥 Import to Story'}
+            </button>
+        </div>
+    ` : '';
+
     const modalHTML = `
     <div id="submissionSuccessModal" class="modal-backdrop active" style="display: flex; opacity: 1; z-index: 99999;">
-        <div class="modal-card" style="max-width: 520px; text-align: center; padding: 2.25rem 1.75rem; background: var(--bg-card); border-radius: var(--radius-lg); border: 1px solid var(--border); box-shadow: var(--shadow-xl);">
+        <div class="modal-card" style="max-width: 540px; text-align: center; padding: 2.25rem 1.75rem; background: var(--bg-card); border-radius: var(--radius-lg); border: 1px solid var(--border); box-shadow: var(--shadow-xl);">
             <div style="width: 64px; height: 64px; border-radius: 50%; background: rgba(16, 185, 129, 0.15); color: #10b981; font-size: 2.25rem; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.25rem;">
                 ✓
             </div>
@@ -245,9 +307,10 @@ export function showSubmissionSuccessModal({ title, message, recipients = [], pd
             <p style="font-size: 0.95rem; color: var(--text-muted); margin-bottom: 1.25rem; line-height: 1.5;">
                 A finalized copy of <strong>${title}</strong> has been compiled and emailed to:
             </p>
-            <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin-bottom: 1.5rem;">
+            <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin-bottom: 1.25rem;">
                 ${recipientBadges}
             </div>
+            ${storyLinkSection}
             <div style="background: rgba(0, 143, 190, 0.04); border: 1px dashed var(--border); border-radius: var(--radius-md); padding: 0.85rem; margin-bottom: 1.75rem; font-size: 0.85rem; color: var(--text-muted);">
                 ${noteText}
             </div>
@@ -266,6 +329,29 @@ export function showSubmissionSuccessModal({ title, message, recipients = [], pd
     `;
 
     document.body.insertAdjacentHTML('beforeend', modalHTML);
+
+    if (!isCoSign && resolvedSubId) {
+        document.getElementById('modalLinkToStoryBtn')?.addEventListener('click', () => {
+            openLinkFormToStoryModal({
+                submissionId: resolvedSubId,
+                formTitle: title,
+                onLinked: (story) => {
+                    const box = document.getElementById('modalStoryLinkBox');
+                    const statusEl = document.getElementById('modalStoryLinkStatus');
+                    const btn = document.getElementById('modalLinkToStoryBtn');
+                    if (box) {
+                        box.style.background = 'rgba(16, 185, 129, 0.08)';
+                        box.style.borderColor = 'rgba(16, 185, 129, 0.35)';
+                    }
+                    if (statusEl) {
+                        const commLabel = story.commissionNumber ? `#${story.commissionNumber} &bull; ` : '';
+                        statusEl.innerHTML = `✅ <strong>Imported to Story:</strong> ${commLabel}${story.storyTitle}`;
+                    }
+                    if (btn) btn.textContent = 'Change Story';
+                }
+            });
+        });
+    }
 
     if (pdfBlob) {
         document.getElementById('modalDownloadPdfBtn')?.addEventListener('click', () => {

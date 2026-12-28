@@ -1,5 +1,6 @@
 import { app, checkAuth, fetchWithAuth, API_BASE } from './auth.js?v=5.1.1';
 import { performSearch, renderSearchResults } from './js/search.js?v=5.1.2';
+import { openStoryLegalFormsModal } from './js/legal_forms_modal.js?v=5.5.6';
 import { getFirestore } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
 const db = getFirestore(app);
@@ -365,7 +366,10 @@ function matchesLocalSearch(p, params) {
     const txCombined = [
         p.txDate,
         ...(Array.isArray(p.txDates) ? p.txDates : [])
-    ].filter(Boolean).map(d => `${d} ${formatDate(d)}`).join(' ').toLowerCase();
+    ].filter(Boolean).map(d => {
+        const se = getSeasonEpisodeInfo(d);
+        return `${d} ${formatDate(d)} ${se ? se.code : ''}`;
+    }).join(' ').toLowerCase();
 
     if (q) {
         const hitQ = title.includes(q) || comm.includes(q) || submitter.includes(q) || reason.includes(q) || txCombined.includes(q);
@@ -488,7 +492,12 @@ function renderProposals(proposals, canDelete, refreshSidebar = true) {
             const submitterDisplay = String(((p.submittedByName && p.submittedBySurname) ? `${p.submittedByName} ${p.submittedBySurname}` : (p.historicalSubmitterName || p.producerName || p.producer || p.submittedByName || p.submittedByEmail)) || 'Unknown');
             tr.innerHTML = `
                 <td data-label="Date">${date}</td>
-                <td data-label="Story Title" class="col-story-title"><a href="proposal?id=${p.id}&view=admin" class="story-title-link">${titleDisplay}</a></td>
+                <td data-label="Story Title" class="col-story-title">
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        <a href="proposal?id=${p.id}&view=admin" class="story-title-link">${titleDisplay}</a>
+                        <button type="button" onclick="window.viewStoryLegalForms('${p.id}', '${p.commissionNumber || ''}', '${safeEsc(titleDisplay)}')" title="View or import signed releases and legal forms" style="background: none; border: none; font-size: 1.05rem; cursor: pointer; padding: 0; opacity: 0.85; transition: opacity 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.85'">📑</button>
+                    </div>
+                </td>
                 <td data-label="Submitted By"><a href="#" class="producer-filter-link" onclick="event.preventDefault(); window.setProducerFilter('${p.submittedBy || ''}', '${safeEsc(submitterDisplay)}')">${submitterDisplay}</a></td>
                 <td data-label="Actions">
                     <div style="display: flex; gap: 0.5rem; flex-wrap: nowrap; align-items: center;">
@@ -605,7 +614,7 @@ function renderProposals(proposals, canDelete, refreshSidebar = true) {
     if (currentPages.paid < 1) currentPages.paid = 1;
 
     if (paid.length === 0) {
-        paidTableBody.innerHTML = `<tr><td colspan="5" class="table-empty-msg">${isSearching ? 'No matching delivered stories.' : 'No delivered stories.'}</td></tr>`;
+        paidTableBody.innerHTML = `<tr><td colspan="6" class="table-empty-msg">${isSearching ? 'No matching delivered stories.' : 'No delivered stories.'}</td></tr>`;
         document.getElementById('paidViewMoreContainer').style.display = 'none';
     } else {
         const startIndex = (currentPages.paid - 1) * PAGE_SIZE;
@@ -621,17 +630,27 @@ function renderProposals(proposals, canDelete, refreshSidebar = true) {
                 });
             }
             const seenFormatted = new Set();
-            const formattedTxLinks = rawTxList
-                .map(d => formatDate(d))
-                .filter(f => {
-                    if (!f || f === '—' || seenFormatted.has(f)) return false;
-                    seenFormatted.add(f);
-                    return true;
-                })
-                .map((formatted, idx) => `<a href="#" onclick="event.preventDefault(); window.setTxDateFilter('${formatted}')" style="color: var(--primary); text-decoration: underline;" title="${idx > 0 ? 'Repeat broadcast episode' : 'View all stories for this episode'}">${formatted}${idx > 0 ? ' <span style="font-size: 0.75rem; color: var(--text-muted); text-decoration: none;">(Repeat)</span>' : ''}</a>`);
+            const txEntries = [];
+            rawTxList.forEach(d => {
+                const formatted = formatDate(d);
+                if (!formatted || formatted === '—' || seenFormatted.has(formatted)) return;
+                seenFormatted.add(formatted);
+                txEntries.push({ raw: d, formatted });
+            });
+            const formattedTxLinks = txEntries.map((entry, idx) =>
+                `<a href="#" onclick="event.preventDefault(); window.setTxDateFilter('${entry.formatted}')" style="color: var(--primary); text-decoration: underline;" title="${idx > 0 ? 'Repeat broadcast episode' : 'View all stories for this episode'}">${entry.formatted}${idx > 0 ? ' <span style="font-size: 0.75rem; color: var(--text-muted); text-decoration: none;">(Repeat)</span>' : ''}</a>`
+            );
             const txDateDisplay = formattedTxLinks.length > 0
                 ? formattedTxLinks.join('<br>')
                 : paidDate;
+            const seasonEpDisplay = txEntries.length > 0
+                ? txEntries.map((entry, idx) => {
+                    const se = getSeasonEpisodeInfo(entry.raw);
+                    if (!se) return '<span style="color: var(--text-muted);">—</span>';
+                    const cls = idx > 0 ? 'season-ep-code is-repeat' : 'season-ep-code';
+                    return `<span class="${cls}" title="Season ${se.season}, Episode ${se.episode}">${se.code}</span>`;
+                }).join('<br>')
+                : '<span style="color: var(--text-muted);">—</span>';
             const titleDisplay = String(p.story_title || 'Untitled');
             const submitterDisplay = String(((p.submittedByName && p.submittedBySurname) ? `${p.submittedByName} ${p.submittedBySurname}` : (p.historicalSubmitterName || p.producerName || p.producer || p.submittedByName || p.submittedByEmail)) || 'Unknown');
             tr.innerHTML = `
@@ -640,9 +659,11 @@ function renderProposals(proposals, canDelete, refreshSidebar = true) {
                     <div style="display: flex; align-items: center; gap: 0.5rem;">
                         <a href="proposal?id=${p.id}&view=admin" class="story-title-link">${titleDisplay}</a>
                         <a href="commission_agreement.html?id=${p.id}" target="_blank" title="Commission Agreement" style="text-decoration: none; font-size: 1.1rem; transition: opacity 0.2s; opacity: 0.85;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.85'">⚖️</a>
+                        <button type="button" onclick="window.viewStoryLegalForms('${p.id}', '${p.commissionNumber || ''}', '${safeEsc(titleDisplay)}')" title="View or import signed releases and legal forms" style="background: none; border: none; font-size: 1.05rem; cursor: pointer; padding: 0; opacity: 0.85; transition: opacity 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.85'">📑</button>
                     </div>
                 </td>
-                <td data-label="TX Date">${txDateDisplay}</td>
+                <td data-label="TX Date" class="col-tx-date">${txDateDisplay}</td>
+                <td data-label="Season / Ep" class="col-season-ep">${seasonEpDisplay}</td>
                 <td data-label="Producer" class="col-producer"><a href="#" class="producer-filter-link" onclick="event.preventDefault(); window.setProducerFilter('${p.submittedBy || ''}', '${safeEsc(submitterDisplay)}')">${submitterDisplay}</a></td>
                 <td data-label="Actions">
                     <div style="display: flex; gap: 0.5rem; flex-wrap: nowrap; align-items: center;">
@@ -697,7 +718,12 @@ function renderProposals(proposals, canDelete, refreshSidebar = true) {
                 const reason = p.decommissionReason ? p.decommissionReason : '<i>No reason provided</i>';
                 tr.innerHTML = `
                     <td data-label="Comm #">${renderCommNumberHtml(p.commissionNumber)}</td>
-                    <td data-label="Story Title" class="col-story-title"><a href="proposal?id=${p.id}&view=admin" class="story-title-link">${titleDisplay}</a></td>
+                    <td data-label="Story Title" class="col-story-title">
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        <a href="proposal?id=${p.id}&view=admin" class="story-title-link">${titleDisplay}</a>
+                        <button type="button" onclick="window.viewStoryLegalForms('${p.id}', '${p.commissionNumber || ''}', '${safeEsc(titleDisplay)}')" title="View or import signed releases and legal forms" style="background: none; border: none; font-size: 1.05rem; cursor: pointer; padding: 0; opacity: 0.85; transition: opacity 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.85'">📑</button>
+                    </div>
+                </td>
                     <td data-label="Decommissioned Date">${decDate}</td>
                     <td data-label="Reason" style="max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${safeEsc(p.decommissionReason)}">${reason}</td>
                     <td data-label="Producer" class="col-producer"><a href="#" class="producer-filter-link" onclick="event.preventDefault(); window.setProducerFilter('${p.submittedBy || ''}', '${safeEsc(submitterDisplay)}')">${submitterDisplay}</a></td>
@@ -890,6 +916,88 @@ const MONTH_NAMES = [
     'July', 'August', 'September', 'October', 'November', 'December'
 ];
 const _formatDateCache = new Map();
+const _seasonEpisodeCache = new Map();
+const SEASON_BASE_YEAR = 1987; // Season 39 starts on the first Sunday of April 2026 (2026 - 1987 = 39)
+
+function parseTxDateToUtcMidnight(input) {
+    if (!input) return null;
+    if (typeof input === 'object' && input._seconds) {
+        const d = new Date(input._seconds * 1000);
+        if (isNaN(d.getTime())) return null;
+        return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+    }
+    if (typeof input === 'string') {
+        const trimmed = input.trim();
+        if (!trimmed) return null;
+        const isoMatch = /^(\d{4})-(\d{2})-(\d{2})(?:$|[T\s])/.exec(trimmed);
+        if (isoMatch) {
+            const y = Number(isoMatch[1]);
+            const m = Number(isoMatch[2]);
+            const day = Number(isoMatch[3]);
+            if (y < 1988 || m < 1 || m > 12 || day < 1 || day > 31) return null;
+            const utcMs = Date.UTC(y, m - 1, day);
+            const verify = new Date(utcMs);
+            if (verify.getUTCFullYear() !== y || verify.getUTCMonth() !== m - 1 || verify.getUTCDate() !== day) {
+                return null;
+            }
+            return utcMs;
+        }
+        const d = new Date(trimmed);
+        if (isNaN(d.getTime())) return null;
+        const y = d.getFullYear();
+        if (y < 1988) return null;
+        return Date.UTC(y, d.getMonth(), d.getDate());
+    }
+    const d = new Date(input);
+    if (isNaN(d.getTime()) || d.getFullYear() < 1988) return null;
+    return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+}
+
+function getFirstSundayOfAprilUtc(year) {
+    const apr1Dow = new Date(Date.UTC(year, 3, 1)).getUTCDay();
+    const firstSundayDay = 1 + ((7 - apr1Dow) % 7);
+    return Date.UTC(year, 3, firstSundayDay);
+}
+
+function getSeasonEpisodeInfo(txDate) {
+    if (!txDate) return null;
+    const cacheKey = typeof txDate === 'string' || typeof txDate === 'number'
+        ? String(txDate)
+        : (txDate._seconds ? `s:${txDate._seconds}` : null);
+    if (cacheKey !== null && _seasonEpisodeCache.has(cacheKey)) {
+        return _seasonEpisodeCache.get(cacheKey);
+    }
+
+    const utcMs = parseTxDateToUtcMidnight(txDate);
+    if (utcMs === null) {
+        if (cacheKey !== null) _seasonEpisodeCache.set(cacheKey, null);
+        return null;
+    }
+
+    const year = new Date(utcMs).getUTCFullYear();
+    let seasonYear = year;
+    let seasonStartUtc = getFirstSundayOfAprilUtc(year);
+    if (utcMs < seasonStartUtc) {
+        seasonYear = year - 1;
+        seasonStartUtc = getFirstSundayOfAprilUtc(seasonYear);
+    }
+
+    const season = seasonYear - SEASON_BASE_YEAR;
+    if (season < 1) {
+        if (cacheKey !== null) _seasonEpisodeCache.set(cacheKey, null);
+        return null;
+    }
+
+    const diffDays = Math.floor((utcMs - seasonStartUtc) / 86400000);
+    const episode = Math.floor(diffDays / 7) + 1;
+    const code = `S${String(season).padStart(2, '0')}E${String(episode).padStart(2, '0')}`;
+    const info = { season, episode, code };
+
+    if (cacheKey !== null) {
+        _seasonEpisodeCache.set(cacheKey, info);
+    }
+    return info;
+}
 
 function formatDate(timestamp) {
     if (!timestamp) return '—';
@@ -1645,236 +1753,7 @@ function debounce(func, wait) {
 }
 
 window.viewStoryLegalForms = async (proposalId, commNum, storyTitle) => {
-    const overlay = document.createElement('div');
-    overlay.className = 'share-modal-overlay';
-    overlay.style.cssText = 'position: fixed; inset: 0; background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 1rem;';
-    overlay.innerHTML = `
-        <div style="background: var(--bg-card, #ffffff); border: 1px solid var(--border, #cbd5e1); border-radius: 12px; max-width: 650px; width: 100%; max-height: 85vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);">
-            <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border, #e2e8f0); display: flex; justify-content: space-between; align-items: center; background: var(--bg-light, #f8fafc);">
-                <div>
-                    <h3 style="margin: 0; font-size: 1.15rem; color: var(--text-main, #0f172a); font-weight: 700;">📑 Releases & Legal Forms</h3>
-                    <p style="margin: 0.25rem 0 0; font-size: 0.85rem; color: var(--text-muted, #64748b);"><strong>${commNum || 'No Comm #'}</strong> &bull; ${storyTitle}</p>
-                </div>
-                <button type="button" id="closeAdminLegalModalBtn" style="background: none; border: none; font-size: 1.5rem; color: var(--text-muted); cursor: pointer; line-height: 1;">&times;</button>
-            </div>
-            <div id="adminLegalFormsListContainer" style="padding: 1.5rem; overflow-y: auto; flex: 1;">
-                <div style="text-align: center; padding: 2rem; color: var(--text-muted);">
-                    <div class="spinner-small" style="margin: 0 auto 0.75rem;"></div>
-                    Loading signed releases for this story...
-                </div>
-            </div>
-            <div style="padding: 1rem 1.5rem; border-top: 1px solid var(--border, #e2e8f0); background: var(--bg-light, #f8fafc); display: flex; justify-content: space-between; align-items: center;">
-                <a href="forms_hub.html?story=${encodeURIComponent(storyTitle)}&comm=${encodeURIComponent(commNum)}" target="_blank" class="btn-soft" style="font-size: 0.85rem; text-decoration: none; padding: 0.5rem 0.9rem; background: var(--primary, #008fbe); color: white; border-radius: 6px;">
-                    ➕ Open Forms Hub for Story
-                </a>
-                <button type="button" id="closeAdminLegalModalBtn2" class="btn-soft" style="font-size: 0.85rem; padding: 0.5rem 0.9rem;">Close</button>
-            </div>
-        </div>
-    `;
-    document.body.appendChild(overlay);
-
-    const loadLegalForms = async (isSilent = false) => {
-        const container = overlay.querySelector('#adminLegalFormsListContainer');
-        if (!container) return;
-        if (!isSilent) {
-            container.innerHTML = `
-                <div style="text-align: center; padding: 2rem; color: var(--text-muted);">
-                    <div class="spinner-small" style="margin: 0 auto 0.75rem;"></div>
-                    Loading signed releases for this story...
-                </div>
-            `;
-        }
-
-        try {
-            const token = await window.auth.getIdToken();
-            const url = `/api/proposal-legal-forms?proposalId=${encodeURIComponent(proposalId)}&commNum=${encodeURIComponent(commNum)}`;
-            const res = await fetch(url, { headers: { 'Authorization': `Bearer ${token}` } });
-            const data = await res.json();
-
-            if (!data.success || !data.forms || data.forms.length === 0) {
-                container.innerHTML = `
-                    <div style="text-align: center; padding: 2.5rem 1rem; color: var(--text-muted);">
-                        <p style="font-size: 2rem; margin: 0 0 0.5rem;">📄</p>
-                        <p style="font-weight: 600; color: var(--text-main); margin-bottom: 0.25rem;">No legal forms recorded yet</p>
-                        <p style="font-size: 0.85rem; max-width: 380px; margin: 0 auto 1.25rem;">Signed contributor and rights releases matching <strong>${commNum || 'this story'}</strong> will appear here automatically.</p>
-                    </div>
-                `;
-                return;
-            }
-
-            container.innerHTML = `
-                <div id="adminStoryLegalFormsList" style="display: flex; flex-direction: column; gap: 0.75rem;">
-                    ${data.forms.map(f => {
-                        const isCountersignable = ['participant_release', 'minor_release', 'location_agreement', 'music_agreement', 'footage_agreement', 'footage_release_agreement', 'footage_release'].includes(f.formType);
-                        const isApprovedOrDone = !isCountersignable ||
-                                                 f.status === 'completed' || 
-                                                 f.status === 'APPROVED' || 
-                                                 f.status === 'approved' || 
-                                                 f.status === 'COMPLETED' || 
-                                                 !!f.approvedAt || 
-                                                 !!f.completedAt;
-
-                        const hasDualFile = (f.files || []).some(file => 
-                            file.fieldname === 'dualSignedPdf' || 
-                            (file.filename && (file.filename.startsWith('DualSigned_') || file.filename.startsWith('Executed_')))
-                        );
-
-                        // Signed by co-signer and awaiting producer review & approval
-                        const isAwaitingApproval = !isApprovedOrDone && (
-                            hasDualFile ||
-                            f.status === 'PENDING_APPROVAL' || 
-                            f.status === 'pending_producer_approval' || 
-                            f.status === 'pending_approval' || 
-                            !!f.hasParticipantSig || 
-                            !!f.cosignedAt
-                        );
-
-                        let badgeStyle = 'background: #fef3c7; color: #b45309; border: 1px solid #fde68a;';
-                        let badgeLabel = '⏳ Awaiting Co-Signer';
-
-                        if (isApprovedOrDone || (hasDualFile && f.status !== 'PENDING_APPROVAL')) {
-                            badgeStyle = 'background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0;';
-                            badgeLabel = '✓ Completed';
-                        } else if (isAwaitingApproval) {
-                            badgeStyle = 'background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd;';
-                            badgeLabel = '✍️ Co-Signed • Awaiting Approval';
-                        } else {
-                            badgeStyle = 'background: #fef3c7; color: #b45309; border: 1px solid #fde68a;';
-                            badgeLabel = '⏳ Awaiting Co-Signer';
-                        }
-
-                        const formattedType = (f.formType || 'release').replace(/_/g, ' ').toUpperCase();
-                        const primaryFile = (f.files && f.files.length > 0)
-                            ? (f.files.find(file => file.fieldname === 'dualSignedPdf' || (file.filename && file.filename.startsWith('DualSigned_'))) || f.files[f.files.length - 1])
-                            : null;
-                        const formPageMap = {
-                            'participant_release': 'participant_release.html',
-                            'minor_release': 'minor_release.html',
-                            'location_agreement': 'location_agreement.html',
-                            'music_agreement': 'music_agreement.html',
-                            'footage_agreement': 'footage_release_agreement.html',
-                            'footage_release_agreement': 'footage_release_agreement.html',
-                            'footage_release': 'footage_release_agreement.html',
-                            'insert_sheet': 'insert_sheet.html',
-                            'insert_footage': 'insert_footage_declaration.html',
-                            'final_script': 'final_script.html',
-                            'episode_footage': 'footage_agreement.html',
-                            'control_sheet': 'control_sheet.html',
-                            'travel_booking': 'travel_booking.html'
-                        };
-                        const targetPage = formPageMap[f.formType] || `${f.formType}.html`;
-                        if (!window.copyLegalFormShareLink) {
-                            window.copyLegalFormShareLink = async (shareUrl, btnEl) => {
-                                try {
-                                    await navigator.clipboard.writeText(shareUrl);
-                                    if (btnEl) {
-                                        const orig = btnEl.innerHTML;
-                                        btnEl.innerHTML = '✓ Link Copied!';
-                                        setTimeout(() => { btnEl.innerHTML = orig; }, 2200);
-                                    }
-                                } catch (e) {
-                                    prompt('Copy Co-Signer Link:', shareUrl);
-                                }
-                            };
-                        }
-
-                        return `
-                            <div class="legal-form-item" data-form-id="${f.id}" style="background: var(--bg-card, #ffffff); border: 1px solid var(--border, #e2e8f0); border-radius: 8px; padding: 1rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; transition: all 0.2s ease;">
-                                <div>
-                                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem; flex-wrap: wrap;">
-                                        <span style="font-weight: 700; font-size: 0.9rem; color: var(--text-main);">${f.contributorName}</span>
-                                        <span style="font-size: 0.7rem; font-weight: 700; padding: 0.15rem 0.45rem; border-radius: 4px; ${badgeStyle}">${badgeLabel}</span>
-                                    </div>
-                                    <div style="font-size: 0.78rem; color: var(--text-muted);">
-                                        <strong>${formattedType}</strong> &bull; Producer: ${f.producerName || '—'}
-                                    </div>
-                                </div>
-                                <div style="display: flex; gap: 0.4rem; align-items: center; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end;">
-                                    ${primaryFile ? `
-                                        <a href="/api/get-submission-file?path=${encodeURIComponent(primaryFile.storagePath)}&inline=true${token ? `&token=${encodeURIComponent(token)}` : ''}" target="_blank" class="btn-soft" style="font-size: 0.75rem; text-decoration: none; padding: 0.35rem 0.65rem; background: var(--bg-light, #f1f5f9); color: var(--text-main, #334155); border: 1px solid var(--border, #cbd5e1); border-radius: 4px;" title="View signed PDF">
-                                            📄 View PDF
-                                        </a>
-                                    ` : ''}
-                                    ${isCountersignable && !isApprovedOrDone ? `
-                                        ${isAwaitingApproval ? `
-                                            <a href="${targetPage}?id=${f.id}&action=approve" target="_blank" class="btn-soft" style="font-size: 0.75rem; text-decoration: none; padding: 0.35rem 0.65rem; background: #16a34a; color: white; border-radius: 4px; font-weight: 700; display: inline-flex; align-items: center; gap: 0.25rem;" title="Review co-signed agreement and approve for final submission">
-                                                ✅ Review &amp; Approve
-                                            </a>
-                                        ` : `
-                                            <button type="button" class="btn-soft" onclick="window.copyLegalFormShareLink('${(f.shareUrl || `${window.location.origin}/s/${f.shareToken || f.id}`).replace(/'/g, "\\'")}', this)" style="font-size: 0.75rem; padding: 0.35rem 0.65rem; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; border-radius: 4px; font-weight: 600; cursor: pointer;" title="Copy co-signing link to share with participant/owner">
-                                                🔗 Copy Link
-                                            </button>
-                                            <a href="${targetPage}?id=${f.id}&action=countersign" target="_blank" class="btn-soft" style="font-size: 0.75rem; text-decoration: none; padding: 0.35rem 0.65rem; background: #008fbe; color: white; border-radius: 4px; font-weight: 600;" title="Open to sign or generate co-signer link">
-                                                ✍️ Countersign
-                                            </a>
-                                        `}
-                                    ` : ''}
-                                    <a href="${targetPage}?id=${f.id}&action=countersign&mode=edit" target="_blank" class="btn-soft" style="font-size: 0.75rem; text-decoration: none; padding: 0.35rem 0.65rem; background: var(--bg-light, #f1f5f9); color: var(--text-main, #334155); border: 1px solid var(--border, #cbd5e1); border-radius: 4px;" title="Edit details to fix typos or mistakes">
-                                        ✏️ Edit
-                                    </a>
-                                    <button type="button" class="btn-soft btn-delete-legal-form" onclick="window.deleteStoryLegalForm('${f.id}', '${(f.contributorName || 'Form').replace(/'/g, "\\'")}', '${formattedType.replace(/'/g, "\\'")}', this)" style="font-size: 0.75rem; padding: 0.35rem 0.65rem; background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; border-radius: 4px; cursor: pointer;" title="Delete this legal form">
-                                        🗑️ Delete
-                                    </button>
-                                </div>
-                            </div>
-                        `;
-                    }).join('')}
-                </div>
-            `;
-        } catch (err) {
-            if (!isSilent) {
-                container.innerHTML = `
-                    <div style="text-align: center; padding: 2rem; color: var(--danger);">
-                        Error loading legal forms: ${err.message}
-                    </div>
-                `;
-            }
-        }
-    };
-
-    // Real-time synchronization: BroadcastChannel, storage event, window focus, and window.opener
-    let syncBc = null;
-    try {
-        syncBc = new BroadcastChannel('carp_legal_forms_sync');
-        syncBc.onmessage = (ev) => {
-            if (ev && ev.data && (ev.data.type === 'LEGAL_FORM_UPDATED' || ev.data.status)) {
-                loadLegalForms(true);
-            }
-        };
-    } catch (e) {}
-
-    const storageHandler = (e) => {
-        if (e.key === 'carp_legal_form_last_updated') {
-            loadLegalForms(true);
-        }
-    };
-    window.addEventListener('storage', storageHandler);
-
-    const focusHandler = () => {
-        loadLegalForms(true);
-    };
-    window.addEventListener('focus', focusHandler);
-
-    window.refreshCurrentLegalFormsModal = () => {
-        loadLegalForms(true);
-    };
-
-    const close = () => {
-        try { if (syncBc) syncBc.close(); } catch (e) {}
-        window.removeEventListener('storage', storageHandler);
-        window.removeEventListener('focus', focusHandler);
-        if (window.refreshCurrentLegalFormsModal) {
-            window.refreshCurrentLegalFormsModal = null;
-        }
-        overlay.remove();
-    };
-
-    overlay.querySelector('#closeAdminLegalModalBtn').addEventListener('click', close);
-    overlay.querySelector('#closeAdminLegalModalBtn2').addEventListener('click', close);
-    overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
-
-    // Initial load
-    loadLegalForms(false);
+    return openStoryLegalFormsModal({ proposalId, commNum, storyTitle, forceCanDelete: true, openFormsHubInNewTab: true });
 };
 
 window.deleteStoryLegalForm = async (formId, contributorName, formType, btnEl) => {

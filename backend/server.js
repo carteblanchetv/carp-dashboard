@@ -1465,27 +1465,31 @@ app.get('/api/commissioned-stories', async (req, res) => {
 app.get('/api/proposal-legal-forms', async (req, res) => {
   try {
     const { proposalId, commNum } = req.query;
-    if (!proposalId && !commNum) {
+    const cleanPropId = (proposalId || '').toString().trim();
+    const cleanComm = (commNum || '').toString().trim();
+    const hasValidComm = Boolean(cleanComm && cleanComm !== 'N/A' && cleanComm !== '—');
+    if (!cleanPropId && !hasValidComm) {
       return res.status(400).json({ success: false, error: 'Provide proposalId or commNum' });
     }
 
     const db = admin.firestore();
     let query = db.collection('submissions');
 
-    if (proposalId && commNum) {
+    if (cleanPropId && hasValidComm) {
       query = query.where(admin.firestore.Filter.or(
-        admin.firestore.Filter.where('proposalId', '==', proposalId),
-        admin.firestore.Filter.where('commissionNumber', '==', commNum.trim())
+        admin.firestore.Filter.where('proposalId', '==', cleanPropId),
+        admin.firestore.Filter.where('commissionNumber', '==', cleanComm)
       ));
-    } else if (proposalId) {
-      query = query.where('proposalId', '==', proposalId);
+    } else if (cleanPropId) {
+      query = query.where('proposalId', '==', cleanPropId);
     } else {
-      query = query.where('commissionNumber', '==', commNum.trim());
+      query = query.where('commissionNumber', '==', cleanComm);
     }
 
     const snapshot = await query.get();
     const forms = snapshot.docs.map(doc => {
       const data = doc.data();
+      const isImportedPdf = Boolean(data.isImportedPdf || data.source === 'imported_pdf');
       return {
         id: doc.id,
         formType: data.formType,
@@ -1493,7 +1497,10 @@ app.get('/api/proposal-legal-forms', async (req, res) => {
         commissionNumber: data.commissionNumber || 'N/A',
         contributorName: data.fullName || data.contributorName || data.ownerName || data.travelerName || 'Contributor',
         producerName: data.producerName || '',
-        status: data.status || 'pending',
+        status: isImportedPdf ? 'APPROVED' : (data.status || 'pending'),
+        isImportedPdf,
+        notes: data.notes || '',
+        originalFilename: data.originalFilename || (data.files && data.files[0] ? data.files[0].filename : ''),
         submittedAt: data.submittedAt || null,
         completedAt: data.completedAt || data.countersignedAt || null,
         files: (data.files || []).map(f => ({
@@ -1513,6 +1520,115 @@ app.get('/api/proposal-legal-forms', async (req, res) => {
     res.json({ success: true, forms });
   } catch (error) {
     console.error('Error fetching proposal legal forms:', error);
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+app.get('/api/legal-forms/stories/search', async (req, res) => {
+  try {
+    const q = String(req.query.q || '').trim().toLowerCase();
+    const role = (req.user && req.user.role) || 'producer';
+    const isAdmin = ['super-admin', 'admin', 'editorial-production', 'editorial'].includes(role);
+    const snap = await admin.firestore().collection('proposals').get();
+    const stories = [];
+    snap.docs.forEach(doc => {
+      const d = doc.data();
+      const statusRaw = String(d.status || 'pending').toLowerCase().trim();
+      if (statusRaw === 'rejected' || statusRaw === 'decommissioned' || statusRaw === 'deleted') return;
+      if (!isAdmin && req.user) {
+        const uEmail = (req.user.email || '').toLowerCase();
+        const matchesOwner = d.submittedBy === req.user.uid || (d.submittedByEmail || '').toLowerCase() === uEmail || (d.producerEmail || '').toLowerCase() === uEmail;
+        if (!matchesOwner) return;
+      }
+      const title = String(d.story_title || d.storyTitle || d.title || 'Untitled Story').trim();
+      const comm = String(d.commissionNumber || d.commNum || '').trim();
+      const prodName = (d.submittedByName && d.submittedBySurname)
+        ? `${d.submittedByName} ${d.submittedBySurname}`.trim()
+        : String(d.historicalSubmitterName || d.producerName || d.producer || '').trim();
+      stories.push({
+        id: doc.id,
+        proposalId: doc.id,
+        storyTitle: title,
+        commissionNumber: comm === '—' || comm === 'N/A' ? '' : comm,
+        producerName: prodName,
+        status: statusRaw
+      });
+    });
+    const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
+    const matched = tokens.length === 0 ? stories : stories.filter(s => {
+      const hay = `${s.commissionNumber} ${s.storyTitle} ${s.producerName}`.toLowerCase();
+      return tokens.every(tok => hay.includes(tok));
+    });
+    res.json({ success: true, stories: matched.slice(0, 30) });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+app.post('/api/import-signed-legal-pdf', async (req, res) => {
+  try {
+    const { fields, file } = await parseMultipart(req);
+    if (!file || !file.buffer) {
+      return res.status(400).json({ success: false, error: 'Please select a signed PDF file to import.' });
+    }
+    const formType = String(fields.formType || 'participant_release').trim().toLowerCase();
+    const proposalId = String(fields.proposalId || '').trim();
+    let commissionNumber = String(fields.commissionNumber || '').trim();
+    let storyTitle = String(fields.storyTitle || fields.storyName || '').trim();
+    let producerName = String(fields.producerName || '').trim();
+
+    if (proposalId) {
+      const propDoc = await admin.firestore().collection('proposals').doc(proposalId).get();
+      if (propDoc.exists) {
+        const pd = propDoc.data();
+        if (!storyTitle) storyTitle = String(pd.story_title || pd.storyTitle || '').trim();
+        if (!commissionNumber && pd.commissionNumber) commissionNumber = String(pd.commissionNumber).trim();
+        if (!producerName) producerName = String(pd.producerName || pd.submittedByName || '').trim();
+      }
+    }
+
+    const origName = (file.filename || 'Signed_Form.pdf').trim();
+    const safeFileName = `Executed_${origName.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+    const contributorName = String(fields.contributorName || fields.fullName || origName.replace(/\.pdf$/i, '')).trim();
+    const dbResult = await saveSubmission(req, formType, safeFileName, file, {
+      proposalId: proposalId || null,
+      projectId: proposalId || null,
+      storyTitle: storyTitle || 'Story',
+      storyName: storyTitle || 'Story',
+      commissionNumber: commissionNumber || 'N/A',
+      producerName,
+      fullName: contributorName,
+      contributorName,
+      notes: String(fields.notes || '').trim(),
+      originalFilename: origName,
+      isImportedPdf: true,
+      source: 'imported_pdf',
+      status: 'APPROVED'
+    });
+    res.json({ success: true, id: dbResult.firestoreDocId, firestoreDocId: dbResult.firestoreDocId, proposalId, commissionNumber, storyTitle, formType, contributorName });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+app.post('/api/link-legal-form-to-story', express.json(), async (req, res) => {
+  try {
+    const { submissionId, proposalId } = req.body || {};
+    if (!submissionId || !proposalId) {
+      return res.status(400).json({ success: false, error: 'submissionId and proposalId are required.' });
+    }
+    const db = admin.firestore();
+    const propDoc = await db.collection('proposals').doc(proposalId).get();
+    if (!propDoc.exists) return res.status(404).json({ success: false, error: 'Target story not found.' });
+    const pd = propDoc.data();
+    const storyTitle = String(pd.story_title || pd.storyTitle || '').trim();
+    const commissionNumber = String(pd.commissionNumber || '').trim();
+    const payload = { proposalId, projectId: proposalId };
+    if (storyTitle) { payload.storyTitle = storyTitle; payload.storyName = storyTitle; }
+    if (commissionNumber) payload.commissionNumber = commissionNumber;
+    await db.collection('submissions').doc(submissionId).set(payload, { merge: true });
+    res.json({ success: true, submissionId, proposalId, storyTitle, commissionNumber: commissionNumber || 'N/A' });
+  } catch (error) {
     res.status(500).json({ success: false, error: error.message });
   }
 });

@@ -241,7 +241,134 @@ function initInsertFootageDeclaration() {
     }
 
     const INITIAL_ROWS = 10;
-    const DEFAULT_CONTACT = "As per attached agreement";
+    const DEFAULT_CONTACT = "";
+    let signedAgreementContacts = [];
+
+    function normalizeSourceName(val) {
+        if (!val || typeof val !== 'string') return '';
+        const primary = val.split(/[\u25B8\u25BA\u25B6\u2192>]/)[0];
+        return primary
+            .normalize('NFC')
+            .toLowerCase()
+            .replace(/[^a-z0-9\s]/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+    }
+
+    function lookupSignedAgreementContact(source) {
+        const normSource = normalizeSourceName(source);
+        if (!normSource || normSource.length < 2 || signedAgreementContacts.length === 0) return null;
+
+        const commStr = String(document.getElementById('commission_number')?.value || '').trim();
+        const storyStr = String(document.getElementById('story_name')?.value || '').trim().toLowerCase();
+        let best = null;
+        let bestScore = 0;
+
+        for (const entry of signedAgreementContacts) {
+            if (!entry.contact) continue;
+            let nameScore = 0;
+            for (const n of (entry.normNames || [])) {
+                if (n === normSource) {
+                    nameScore = Math.max(nameScore, 100);
+                } else if (normSource.length >= 4 && n.length >= 4 && (n.includes(normSource) || normSource.includes(n))) {
+                    nameScore = Math.max(nameScore, 70);
+                }
+            }
+            if (nameScore === 0) continue;
+
+            let score = nameScore;
+            if (commStr && entry.commissionNumber && entry.commissionNumber === commStr) score += 30;
+            if (storyStr && entry.storyName && (entry.storyName.includes(storyStr) || storyStr.includes(entry.storyName))) score += 15;
+            if (entry.status === 'APPROVED') score += 10;
+            if (entry.email) score += 20;
+            else if (entry.phone) score += 10;
+
+            if (score > bestScore) {
+                bestScore = score;
+                best = entry;
+            }
+        }
+        return best;
+    }
+
+    function markContactNeedsManual(contactInput, needed) {
+        if (!contactInput) return;
+        if (needed) {
+            contactInput.style.borderColor = '#f59e0b';
+            contactInput.style.backgroundColor = 'rgba(245, 158, 11, 0.08)';
+            contactInput.placeholder = 'Enter contact manually';
+            contactInput.title = 'No signed Footage Agreement email found for this Source — please enter manually.';
+        } else {
+            contactInput.style.borderColor = '';
+            contactInput.style.backgroundColor = '';
+            contactInput.placeholder = 'Auto-filled or enter manually';
+            contactInput.title = contactInput.dataset.autoFilled === 'true' ? 'Auto-filled from signed Footage Agreement' : '';
+        }
+    }
+
+    function applyAgreementContactToRow(row) {
+        const sourceInput = row.querySelector('input[name="source[]"]');
+        const contactInput = row.querySelector('input[name="contact[]"]');
+        if (!sourceInput || !contactInput) return false;
+
+        const sourceVal = sourceInput.value.trim();
+        if (!sourceVal) {
+            markContactNeedsManual(contactInput, false);
+            return false;
+        }
+
+        const currentContact = contactInput.value.trim();
+        const canOverwrite = !currentContact || contactInput.dataset.autoFilled === 'true' || /^as per attached agreement$/i.test(currentContact);
+        const match = lookupSignedAgreementContact(sourceVal);
+
+        if (match && match.contact && canOverwrite) {
+            contactInput.value = match.contact;
+            contactInput.dataset.autoFilled = 'true';
+            markContactNeedsManual(contactInput, false);
+            return true;
+        }
+        if (!contactInput.value.trim()) {
+            contactInput.dataset.autoFilled = '';
+            markContactNeedsManual(contactInput, true);
+        } else {
+            markContactNeedsManual(contactInput, false);
+        }
+        return false;
+    }
+
+    (async function fetchSignedAgreementContacts() {
+        try {
+            const res = await window.auth.fetchWithAuth('/api/footage-agreement-contacts');
+            const result = await res.json();
+            if (result.success && Array.isArray(result.agreements)) {
+                signedAgreementContacts = result.agreements;
+            }
+        } catch (err) {
+            console.warn('Could not load signed footage agreement contacts:', err);
+        }
+    })();
+
+    function sanitizePdfText(value) {
+        if (value === null || value === undefined) return '';
+        if (typeof value === 'object') return '';
+        return String(value)
+            .normalize('NFC')
+            .replace(/[\u25B8\u25BA\u25B6\u2192\u279C\u27A4\u203A\u00BB]/g, '>')
+            .replace(/[\u25C2\u25C4\u25C0\u2190\u2039\u00AB]/g, '<')
+            .replace(/[\u2018\u2019\u201A\u201B\u2032]/g, "'")
+            .replace(/[\u201C\u201D\u201E\u201F\u2033]/g, '"')
+            .replace(/[\u2010-\u2015\u2212]/g, '-')
+            .replace(/\u2026/g, '...')
+            .replace(/[\u2022\u2023\u2219\u25E6\u00B7]/g, '-')
+            .replace(/\u00D7/g, 'x')
+            .replace(/\u00F7/g, '/')
+            .replace(/\u2122/g, '(TM)')
+            .replace(/\u00A9/g, '(c)')
+            .replace(/\u00AE/g, '(R)')
+            .replace(/[\u00A0\u2000-\u200A\u202F\u205F\u3000]/g, ' ')
+            .replace(/[\u00AD\u200B-\u200D\uFEFF]/g, '')
+            .replace(/[^\x09\x0A\x0D\x20-\x7E\xA1-\xFF]/g, '');
+    }
 
     function formatSA(val) {
         if (val.startsWith('0')) return '+27' + val.substring(1);
@@ -306,7 +433,7 @@ function initInsertFootageDeclaration() {
             <td><input type="text" name="clip_name[]" class="table-input"></td>
             <td><input type="text" name="description[]" class="table-input"></td>
             <td><input type="text" name="source[]" class="table-input"></td>
-            <td><input type="text" name="contact[]" class="table-input" value="${DEFAULT_CONTACT}" oninput="this.value = formatSA(this.value)"></td>
+            <td><input type="text" name="contact[]" class="table-input" value="" placeholder="Auto-filled or enter manually" oninput="this.value = formatSA(this.value)"></td>
             <td><select name="agreement[]" class="table-input"><option value="Yes">Yes</option><option value="No">No</option></select></td>
             <td><input type="text" name="tc_in[]" class="table-input tc-input" placeholder="00:00:00"></td>
             <td><input type="text" name="tc_out[]" class="table-input tc-input" placeholder="00:00:00"></td>
@@ -316,6 +443,17 @@ function initInsertFootageDeclaration() {
             <td><select name="resale[]" class="table-input"><option value="Yes">Yes</option><option value="No" selected>No</option></select></td>
             <td><button type="button" class="remove-btn" title="Remove">&times;</button></td>
         `;
+        const sourceInput = row.querySelector('input[name="source[]"]');
+        const contactInput = row.querySelector('input[name="contact[]"]');
+        if (sourceInput && contactInput) {
+            ['blur', 'change'].forEach(evt => {
+                sourceInput.addEventListener(evt, () => applyAgreementContactToRow(row));
+            });
+            contactInput.addEventListener('input', () => {
+                contactInput.dataset.autoFilled = '';
+                markContactNeedsManual(contactInput, !contactInput.value.trim() && !!sourceInput.value.trim());
+            });
+        }
         const tcIn = row.querySelector('input[name="tc_in[]"]');
         const tcOut = row.querySelector('input[name="tc_out[]"]');
         const durField = row.querySelector('input[name="duration[]"]');
@@ -576,6 +714,9 @@ function initInsertFootageDeclaration() {
                     }
                 });
 
+                // Auto-resolve Contact from signed Footage Agreement if missing/placeholder
+                applyAgreementContactToRow(targetRow);
+
                 // Trigger duration calc for the row
                 const tcIn = targetRow.querySelector('input[name="tc_in[]"]');
                 const tcOut = targetRow.querySelector('input[name="tc_out[]"]');
@@ -626,7 +767,7 @@ function initInsertFootageDeclaration() {
                         row.querySelector('input[name="clip_name[]"]').value = item.clip_name;
                         row.querySelector('input[name="description[]"]').value = item.description;
                         row.querySelector('input[name="source[]"]').value = item.source;
-                        row.querySelector('input[name="contact[]"]').value = item.contact;
+                        row.querySelector('input[name="contact[]"]').value = typeof item.contact === 'string' ? item.contact : '';
                         row.querySelector('select[name="agreement[]"]').value = item.agreement;
                         row.querySelector('input[name="tc_in[]"]').value = item.tc_in;
                         row.querySelector('input[name="tc_out[]"]').value = item.tc_out;
@@ -728,7 +869,7 @@ function initInsertFootageDeclaration() {
         // Header Info
         doc.autoTable({
             startY: 50, theme: 'plain', styles: { fontSize: 10, cellPadding: 2 },
-            body: [['Commission No:', form.commission_number.value, 'Story Name:', form.story_name.value], ['Producer:', form.producer_name.value, 'Delivery Date:', form.delivery_date.value]]
+            body: [['Commission No:', sanitizePdfText(form.commission_number.value), 'Story Name:', sanitizePdfText(form.story_name.value)], ['Producer:', sanitizePdfText(form.producer_name.value), 'Delivery Date:', sanitizePdfText(form.delivery_date.value)]]
         });
 
         // Footage Table Data
@@ -741,7 +882,7 @@ function initInsertFootageDeclaration() {
             let hasData = false;
             
             inputs.forEach((input, index) => {
-                const val = (input.tagName === 'SELECT' ? input.options[input.selectedIndex].text : input.value) || '';
+                const val = sanitizePdfText((input.tagName === 'SELECT' ? input.options[input.selectedIndex].text : input.value) || '');
                 if (index === 1 && val) hasData = true; // Clip Name has data
                 if (index === 2 && val) hasData = true; // Description has data
                 rowData.push(val);
@@ -784,6 +925,25 @@ function initInsertFootageDeclaration() {
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
         console.log('Submit clicked.');
+
+        // Validate that every populated footage row has a Contact entry
+        const missingContacts = [];
+        document.querySelectorAll('#footageTableBody tr').forEach(tr => {
+            const clipVal = tr.querySelector('input[name="clip_name[]"]')?.value.trim() || '';
+            const descVal = tr.querySelector('input[name="description[]"]')?.value.trim() || '';
+            const contactInput = tr.querySelector('input[name="contact[]"]');
+            if ((clipVal || descVal) && contactInput && !contactInput.value.trim()) {
+                markContactNeedsManual(contactInput, true);
+                missingContacts.push(contactInput);
+            }
+        });
+        if (missingContacts.length > 0) {
+            missingContacts[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+            missingContacts[0].focus();
+            alert(`${missingContacts.length} row(s) are missing Contact details (no signed Footage Agreement email was found for those sources). Please enter the Contact manually in the highlighted fields before submitting.`);
+            return;
+        }
+
         const submitBtn = document.getElementById('submitBtn');
         if (submitBtn) submitBtn.disabled = true;
         

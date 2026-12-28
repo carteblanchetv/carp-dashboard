@@ -5,9 +5,20 @@
   "scripts": {
     "test": "jest"
   },
+  "jest": {
+    "roots": [
+      "<rootDir>/backend"
+    ],
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "/MCS/",
+      "/functions/",
+      "/scraper/"
+    ]
+  },
   "dependencies": {
-    "dotenv": "^17.3.1",
-    "nodemailer": "^8.0.4",
+    "dotenv": "^17.4.2",
+    "nodemailer": "^11.4.1",
     "pdf-lib": "^1.17.1",
     "pngjs": "^7.0.0"
   },

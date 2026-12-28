@@ -1,4 +1,4 @@
-# ============================================================
+﻿# ============================================================
 #  deploy.ps1  —  Commit, push to GitHub & deploy to Firebase
 #  Usage: .\deploy.ps1 "Your commit message"
 # ============================================================
@@ -9,6 +9,11 @@ param(
 
 $ErrorActionPreference = "Stop"
 $GIT = "C:\Program Files\Git\cmd\git.exe"
+$FIREBASE = (Get-Command firebase -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source)
+if (-not $FIREBASE -and (Test-Path "$env:APPDATA\npm\firebase.cmd")) {
+    $FIREBASE = "$env:APPDATA\npm\firebase.cmd"
+}
+if (-not $FIREBASE) { $FIREBASE = "firebase" }
 
 Write-Host ""
 Write-Host "==========================================" -ForegroundColor Cyan
@@ -43,7 +48,7 @@ if ($null -eq $status -or $status -eq "") {
     # Deploy directly and exit
     Write-Host ""
     Write-Host "Deploying to Firebase..." -ForegroundColor Yellow
-    firebase deploy
+    & $FIREBASE deploy
     
     Write-Host ""
     Write-Host "All done! Site is live at https://cb-deliverables.web.app" -ForegroundColor Green

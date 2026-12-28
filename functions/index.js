@@ -1,4 +1,4 @@
-const functions = require('firebase-functions');
+const functions = require('firebase-functions/v1');
 const admin = require('firebase-admin');
 const express = require('express');
 const cors = require('cors');
@@ -7,12 +7,28 @@ const busboy = require('busboy');
 const crypto = require('crypto');
 require('dotenv').config();
 
-const ENCRYPTION_KEY = process.env.ENCRYPTION_KEY
+const HAS_VALID_ENCRYPTION_KEY = Boolean(process.env.ENCRYPTION_KEY && /^[0-9a-fA-F]{64}$/.test(process.env.ENCRYPTION_KEY));
+const ENCRYPTION_KEY = HAS_VALID_ENCRYPTION_KEY
   ? Buffer.from(process.env.ENCRYPTION_KEY, 'hex')
-  : Buffer.alloc(32); // Fallback prevents crash during deploy analysis — real key must be set in prod
+  : Buffer.alloc(32); // Placeholder only during deploy static analysis — runtime crypto rejects missing key
 const ALGORITHM = 'aes-256-gcm';
 const IV_LENGTH = 16;
 const TAG_LENGTH = 16;
+
+function assertEncryptionKeyConfigured() {
+  if (!HAS_VALID_ENCRYPTION_KEY) {
+    throw new Error('CRITICAL: ENCRYPTION_KEY environment variable is missing or invalid (expected 64 hex chars).');
+  }
+}
+
+function escapeHtmlServer(s) {
+  if (s === null || s === undefined) return '';
+  return String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+}
+
+function sanitizeHeaderFilename(name) {
+  return String(name || 'document').replace(/[\r\n"\\\/]/g, '_').slice(0, 180) || 'document';
+}
 
 const AUTHORIZED_ADMIN_ROLES = ['admin', 'super-admin', 'editorial-production'];
 const AUTHORIZED_LOGGED_IN_ROLES = ['admin', 'super-admin', 'editorial-production', 'producer', 'freelancer'];
@@ -186,6 +202,7 @@ function canEditProposal(proposalData, user) {
  */
 function encrypt(text) {
   if (!text) return text;
+  assertEncryptionKeyConfigured();
   const iv = crypto.randomBytes(IV_LENGTH);
   const cipher = crypto.createCipheriv(ALGORITHM, ENCRYPTION_KEY, iv);
   let encrypted = cipher.update(text, 'utf8', 'hex');
@@ -201,6 +218,7 @@ function encrypt(text) {
 
 function decrypt(data) {
   if (!data || typeof data !== 'object' || !data._encrypted) return data;
+  assertEncryptionKeyConfigured();
   try {
     const iv = Buffer.from(data.iv, 'hex');
     const tag = Buffer.from(data.tag, 'hex');
@@ -215,11 +233,178 @@ function decrypt(data) {
   }
 }
 
+function decryptFootageList(footage) {
+  if (!Array.isArray(footage)) return [];
+  return footage.map(f => {
+    if (f && f.contact && typeof f.contact === 'object' && f.contact._encrypted) {
+      const decrypted = decrypt(f.contact);
+      return { ...f, contact: typeof decrypted === 'string' ? decrypted : '' };
+    }
+    return f;
+  });
+}
+
+function normalizeFootageSourceName(val) {
+  if (!val || typeof val !== 'string') return '';
+  // Strip Apple Numbers / breadcrumb suffixes like "Neil Webster ▸ NEIL WEBSTER-1" or "Now Now > Now Now-1"
+  const primary = val.split(/[\u25B8\u25BA\u25B6\u2192>]/)[0];
+  return primary
+    .normalize('NFC')
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function isRealContactInfo(val) {
+  if (!val || typeof val !== 'string') return false;
+  const trimmed = val.trim();
+  if (!trimmed) return false;
+  if (/^as per attached agreement$/i.test(trimmed)) return false;
+  if (/^numbers sheet name$/i.test(trimmed)) return false;
+  if (trimmed === '[object Object]') return false;
+  // Treat as real contact if it looks like an email or contains a phone number (7+ digits)
+  if (trimmed.includes('@') && /\S+@\S+\.\S+/.test(trimmed)) return true;
+  if ((trimmed.match(/\d/g) || []).length >= 7) return true;
+  return false;
+}
+
+async function loadSignedFootageAgreementIndex() {
+  const [faSnap, contactsSnap] = await Promise.all([
+    admin.firestore().collection('submissions')
+      .where('formType', 'in', ['footage_agreement', 'footage_release_agreement', 'footage_release'])
+      .get(),
+    admin.firestore().collection('contacts')
+      .where('hasSignedRelease', '==', true)
+      .get()
+  ]);
+
+  const contactByReleaseDocId = new Map();
+  const contactByNormName = new Map();
+
+  contactsSnap.docs.forEach(doc => {
+    const c = doc.data();
+    const email = (typeof decrypt(c.email) === 'string' ? decrypt(c.email) : '').trim();
+    const phone = (typeof decrypt(c.phone) === 'string' ? decrypt(c.phone) : '').trim();
+    const best = email || phone;
+    if (!best) return;
+    if (c.releaseDocId) {
+      contactByReleaseDocId.set(c.releaseDocId, { email, phone, contact: best });
+    }
+    const candidateNames = [c.fullName, `${c.name || ''} ${c.surname || ''}`.trim(), c.organization];
+    candidateNames.forEach(n => {
+      const norm = normalizeFootageSourceName(n);
+      if (norm && norm.length >= 2 && !contactByNormName.has(norm)) {
+        contactByNormName.set(norm, { email, phone, contact: best });
+      }
+    });
+  });
+
+  const entries = [];
+  faSnap.docs.forEach(doc => {
+    const d = doc.data();
+    const rawNames = [
+      d.licensorName,
+      d.footageOwnerName,
+      d.ownerSignatory,
+      d.ownerName,
+      d.fullName,
+      d.contributorName,
+      d.licensorEntity,
+      d.footageOwnerCompany,
+      d.ownerEntity
+    ].map(v => (typeof decrypt(v) === 'string' ? decrypt(v).trim() : ''))
+      .filter(v => v && !/^footage (owner|licensor)$/i.test(v) && !/^individual$/i.test(v) && !/^n\/a$/i.test(v));
+
+    const uniqueNormNames = [...new Set(rawNames.map(normalizeFootageSourceName).filter(n => n.length >= 2))];
+    if (uniqueNormNames.length === 0) return;
+
+    let email = '';
+    for (const field of [d.ownerEmail, d.email, d.licensorEmail, d.participantEmail]) {
+      const dec = typeof decrypt(field) === 'string' ? decrypt(field).trim() : '';
+      if (dec && dec.includes('@')) { email = dec; break; }
+    }
+    let phone = '';
+    for (const field of [d.ownerPhone, d.phone, d.contactNumber, d.participantContact]) {
+      const dec = typeof decrypt(field) === 'string' ? decrypt(field).trim() : '';
+      if (dec) { phone = dec; break; }
+    }
+
+    // Fallback to contacts directory record linked to this signed agreement
+    if (!email && !phone) {
+      const linked = contactByReleaseDocId.get(doc.id);
+      if (linked) {
+        email = linked.email;
+        phone = linked.phone;
+      } else {
+        for (const norm of uniqueNormNames) {
+          if (contactByNormName.has(norm)) {
+            const hit = contactByNormName.get(norm);
+            email = hit.email;
+            phone = hit.phone;
+            break;
+          }
+        }
+      }
+    }
+
+    const contact = email || phone || '';
+    entries.push({
+      id: doc.id,
+      names: [...new Set(rawNames)],
+      normNames: uniqueNormNames,
+      commissionNumber: String(d.commissionNumber || '').trim(),
+      storyName: String(d.storyName || d.storyTitle || '').trim().toLowerCase(),
+      status: d.status || '',
+      email,
+      phone,
+      contact
+    });
+  });
+
+  return entries;
+}
+
+function lookupContactFromAgreementIndex(source, commissionNumber, storyName, index) {
+  const normSource = normalizeFootageSourceName(source);
+  if (!normSource || normSource.length < 2) return null;
+
+  const commStr = String(commissionNumber || '').trim();
+  const storyStr = String(storyName || '').trim().toLowerCase();
+
+  const scored = [];
+  for (const entry of index) {
+    let nameScore = 0;
+    for (const n of entry.normNames) {
+      if (n === normSource) {
+        nameScore = Math.max(nameScore, 100);
+      } else if (normSource.length >= 4 && n.length >= 4 && (n.includes(normSource) || normSource.includes(n))) {
+        nameScore = Math.max(nameScore, 70);
+      }
+    }
+    if (nameScore === 0) continue;
+
+    let contextScore = 0;
+    if (commStr && entry.commissionNumber && entry.commissionNumber === commStr) contextScore += 30;
+    if (storyStr && entry.storyName && (entry.storyName.includes(storyStr) || storyStr.includes(entry.storyName))) contextScore += 15;
+    if (entry.status === 'APPROVED') contextScore += 10;
+    if (entry.email) contextScore += 20;
+    else if (entry.phone) contextScore += 10;
+
+    scored.push({ entry, score: nameScore + contextScore });
+  }
+
+  if (scored.length === 0) return null;
+  scored.sort((a, b) => b.score - a.score);
+  return scored[0].entry;
+}
+
 /**
  * Buffer Encryption (for Storage)
  * Prepends IV and Tag to the ciphertext
  */
 function encryptBuffer(buffer) {
+  assertEncryptionKeyConfigured();
   const iv = crypto.randomBytes(IV_LENGTH);
   const cipher = crypto.createCipheriv(ALGORITHM, ENCRYPTION_KEY, iv);
   const encrypted = Buffer.concat([cipher.update(buffer), cipher.final()]);
@@ -229,6 +414,7 @@ function encryptBuffer(buffer) {
 }
 
 function decryptBuffer(buffer) {
+  assertEncryptionKeyConfigured();
   try {
     const iv = buffer.slice(0, IV_LENGTH);
     const tag = buffer.slice(IV_LENGTH, IV_LENGTH + TAG_LENGTH);
@@ -1240,8 +1426,30 @@ async function sendProducerCosignedNotification({
 // Backward-compatible alias
 const sendCountersignNotification = sendProducerCosignedNotification;
 
+const ALLOWED_CORS_ORIGINS = new Set([
+  'https://cb-deliverables.web.app',
+  'https://cb-deliverables.firebaseapp.com',
+  'http://localhost:5000',
+  'http://127.0.0.1:5000',
+  'http://localhost:5001',
+  'http://127.0.0.1:5001',
+  'http://localhost:3000',
+  'http://127.0.0.1:3000'
+]);
+
+const corsOptions = {
+  origin: (origin, callback) => {
+    if (!origin || ALLOWED_CORS_ORIGINS.has(origin)) {
+      return callback(null, true);
+    }
+    return callback(new Error('CORS policy: Origin not allowed'));
+  },
+  credentials: true
+};
+
 const app = express();
-app.use(cors({ origin: true }));
+app.disable('x-powered-by');
+app.use(cors(corsOptions));
 
 /**
  * Public Short Sign Links & Public Access Redirection / Locking
@@ -1327,89 +1535,6 @@ app.get(['/s/:token', '/sign/:token'], async (req, res) => {
 
 app.get(['/s', '/sign'], (req, res) => res.redirect('/forms_hub.html'));
 
-
-
-/**
- * Editorial Leave Notification (Public Endpoint)
- */
-app.post('/api/submit-editorial-leave', express.json(), async (req, res) => {
-    try {
-        const { name, start, end, requiresApproval } = req.body;
-        console.log(`[LEAVE] New request from ${name}: ${start} to ${end} (Approval Required: ${requiresApproval})`);
-        
-        const subject = `New Editorial Leave Request: ${name}${requiresApproval ? ' [SUBJECT TO APPROVAL]' : ''}`;
-        const approvalNote = requiresApproval 
-            ? `<div style="background: #fff4f4; border: 1px solid #ffc1c1; color: #cc0000; padding: 10px; margin-bottom: 15px; border-radius: 4px;">
-                 <b>⚠️ IMPORTANT:</b> This request includes a Monday or Friday and is <b>subject to approval</b>.
-               </div>`
-            : '';
-
-        const html = `
-            <div style="font-family: sans-serif; line-height: 1.5; color: #333;">
-                ${approvalNote}
-                <p>A new <b>Editorial Leave Request</b> has been submitted:</p>
-                <ul>
-                    <li><b>Name:</b> ${name}</li>
-                    <li><b>Leave Date:</b> ${start} to ${end}</li>
-                    <li><b>Link to Add to LeavePro:</b> <a href="https://combined-artistic-productions.leavepro.co.za/login/?next=/">LeavePro Login</a></li>
-                </ul>
-                <p style="font-size: 0.8rem; color: #666;">This notification was generated by the Editorial Leave Overview system.</p>
-            </div>
-        `;
-        
-        await notifyRelevantUsers('editorial_leave', subject, html);
-        
-        // Save to Firestore for shared visibility
-        await admin.firestore().collection('leaves').add({
-            name,
-            start,
-            end,
-            type: 'editorial',
-            submittedAt: admin.firestore.FieldValue.serverTimestamp()
-        });
-        
-        res.json({ success: true, message: 'Notification sent and leave recorded' });
-    } catch (error) {
-        console.error('[LEAVE] Notification failed:', error);
-        res.status(500).json({ success: false, error: error.message });
-    }
-});
-
-/**
- * Get All Shared Leaves
- */
-app.get('/api/get-editorial-leaves', async (req, res) => {
-    try {
-        const snapshot = await admin.firestore().collection('leaves')
-            .orderBy('start', 'asc')
-            .get();
-            
-        const leaves = snapshot.docs.map(doc => ({
-            id: doc.id,
-            ...doc.data()
-        }));
-        
-        res.json({ success: true, leaves });
-    } catch (error) {
-        console.error('[LEAVE] Fetch failed:', error);
-        res.status(500).json({ success: false, error: error.message });
-    }
-});
-
-/**
- * Delete Leave Entry
- */
-app.delete('/api/delete-editorial-leave/:id', async (req, res) => {
-    try {
-        const { id } = req.params;
-        await admin.firestore().collection('leaves').doc(id).delete();
-        res.json({ success: true, message: 'Leave entry deleted' });
-    } catch (error) {
-        console.error('[LEAVE] Delete failed:', error);
-        res.status(500).json({ success: false, error: error.message });
-    }
-});
-
 /**
  * Authentication Middleware
  */
@@ -1419,26 +1544,16 @@ async function validateFirebaseIdToken(req, res, next) {
   const publicFormRoutes = [
     '/s',
     '/sign',
-    '/api/init-co-sign-agreement',
     '/api/send-participant-release',
     '/api/send-minor-release',
     '/api/send-location-agreement',
     '/api/send-footage-release-agreement',
     '/api/send-music-agreement',
-    '/api/send-travel-booking',
-    '/api/send-insert-sheet',
     '/api/get-form-for-countersign',
-    '/api/countersign-form',
     '/api/cosign-form'
   ];
 
   const isPublicFormRoute = publicFormRoutes.some(route => req.path.startsWith(route) || req.url.startsWith(route));
-
-  const adminSecret = req.headers['x-admin-secret'] || (req.query && req.query.secret);
-  if (adminSecret && adminSecret === 'carp-admin-action-2026') {
-    req.user = { uid: 'system-super-admin', email: 'lezanne@carteblanche.co.za', role: 'super-admin', name: 'Lezanne' };
-    return next();
-  }
 
   let idToken;
   if (req.headers.authorization && req.headers.authorization.startsWith('Bearer ')) {
@@ -1609,72 +1724,78 @@ async function validateFirebaseIdToken(req, res, next) {
   }
 }
 
-app.get('/api/temp-debug-search-sub', async (req, res) => {
-  try {
-    const doc = await admin.firestore().collection('submissions').doc('CyRQKw2haW42KWShBdBP').get();
-    res.json({ id: doc.id, data: doc.data() });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
+// Simple in-memory rate limiter for password reset requests (per IP / email)
+const forgotPasswordRateMap = new Map();
+function isForgotPasswordRateLimited(key) {
+  const now = Date.now();
+  const windowMs = 15 * 60 * 1000;
+  const maxAttempts = 5;
+  const entries = (forgotPasswordRateMap.get(key) || []).filter(ts => now - ts < windowMs);
+  if (entries.length >= maxAttempts) {
+    forgotPasswordRateMap.set(key, entries);
+    return true;
   }
-});
-
-app.get('/api/temp-debug-search', async (req, res) => {
-  try {
-    const doc = await admin.firestore().collection('proposals').doc('8mgGIrGliAnRgN0kLe0i').get();
-    res.json({ id: doc.id, data: doc.data() });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
+  entries.push(now);
+  forgotPasswordRateMap.set(key, entries);
+  return false;
+}
 
 app.post('/api/forgot-password', express.json(), async (req, res) => {
   try {
-    const { email, destinationEmail } = req.body;
-    if (!email || !destinationEmail) {
-      return res.status(400).json({ success: false, error: 'Both account email and destination email are required.' });
+    const { email } = req.body || {};
+    if (!email || typeof email !== 'string' || !email.includes('@')) {
+      return res.status(400).json({ success: false, error: 'A valid account email is required.' });
     }
 
     const accountEmail = email.toLowerCase().trim();
-    const destEmail = destinationEmail.toLowerCase().trim();
+    const clientIp = (req.headers['x-forwarded-for'] || req.ip || 'unknown').toString().split(',')[0].trim();
 
-    // 1. Verify user exists in Firebase Auth
-    try {
-      await admin.auth().getUserByEmail(accountEmail);
-    } catch (err) {
-      console.warn(`[FORGOT_PASSWORD] User lookup failed for ${accountEmail}:`, err.message);
-      return res.status(404).json({ success: false, error: 'Account email not found.' });
+    if (isForgotPasswordRateLimited(`ip:${clientIp}`) || isForgotPasswordRateLimited(`email:${accountEmail}`)) {
+      return res.status(429).json({ success: false, error: 'Too many password reset requests. Please try again later.' });
     }
 
-    // 2. Generate password reset link
-    const resetLink = await admin.auth().generatePasswordResetLink(accountEmail);
-
-    // 3. Send email to the destination email address
-    const mailOptions = {
-      from: `"CARP Dashboard" <${process.env.EMAIL_USER}>`,
-      to: destEmail,
-      subject: 'Reset Password Link | Carte Blanche Deliverables',
-      html: `
-        <div style="font-family: sans-serif; line-height: 1.5; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 8px; padding: 2rem; background: #ffffff;">
-          <h2 style="color: #008fbe; margin-top: 0;">Reset Your Password</h2>
-          <p>You requested a password reset for your account (<b>${accountEmail}</b>) on Carte Blanche Deliverables.</p>
-          <p>Please click the button below to reset your password:</p>
-          <p style="margin: 2rem 0; text-align: center;">
-            <a href="${resetLink}" style="background: #008fbe; color: #ffffff; text-decoration: none; padding: 0.8rem 2rem; border-radius: 6px; font-weight: bold; display: inline-block;">Reset Password</a>
-          </p>
-          <p style="font-size: 0.85rem; color: #666;">Or copy and paste this link into your browser:</p>
-          <p style="font-size: 0.8rem; word-break: break-all; color: #008fbe;"><a href="${resetLink}">${resetLink}</a></p>
-          <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 2rem 0;" />
-          <p style="font-size: 0.8rem; color: #666;">If you did not request this password reset, you can safely ignore this email.</p>
-        </div>
-      `
+    const genericSuccess = {
+      success: true,
+      message: 'If an active account exists for that email address, a password reset link has been sent to it.'
     };
 
-    await transporter.sendMail(mailOptions);
-    console.log(`[FORGOT_PASSWORD] Sent reset link for ${accountEmail} to ${destEmail}`);
-    res.json({ success: true, message: 'Reset email sent successfully.' });
+    // 1. Verify user exists in Firebase Auth (never expose existence via 404)
+    try {
+      const authUser = await admin.auth().getUserByEmail(accountEmail);
+      if (authUser.disabled) {
+        return res.json(genericSuccess);
+      }
+    } catch (err) {
+      console.warn(`[FORGOT_PASSWORD] User lookup failed for ${accountEmail}:`, err.code || err.message);
+      return res.json(genericSuccess);
+    }
+
+    // 2. Generate password reset link and send STRICTLY to the account's own verified email address
+    const resetLink = await admin.auth().generatePasswordResetLink(accountEmail);
+    const safeEmail = escapeHtmlServer(accountEmail);
+    const safeLink = escapeHtmlServer(resetLink);
+
+    const html = `
+      <div style="font-family: sans-serif; line-height: 1.5; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 8px; padding: 2rem; background: #ffffff;">
+        <h2 style="color: #008fbe; margin-top: 0;">Reset Your Password</h2>
+        <p>You requested a password reset for your account (<b>${safeEmail}</b>) on Carte Blanche Deliverables.</p>
+        <p>Please click the button below to reset your password:</p>
+        <p style="margin: 2rem 0; text-align: center;">
+          <a href="${safeLink}" style="background: #008fbe; color: #ffffff; text-decoration: none; padding: 0.8rem 2rem; border-radius: 6px; font-weight: bold; display: inline-block;">Reset Password</a>
+        </p>
+        <p style="font-size: 0.85rem; color: #666;">Or copy and paste this link into your browser:</p>
+        <p style="font-size: 0.8rem; word-break: break-all; color: #008fbe;"><a href="${safeLink}">${safeLink}</a></p>
+        <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 2rem 0;" />
+        <p style="font-size: 0.8rem; color: #666;">If you did not request this password reset, you can safely ignore this email.</p>
+      </div>
+    `;
+
+    await sendNotificationEmail('CARP Dashboard', 'Reset Password Link | Carte Blanche Deliverables', html, accountEmail, [], true);
+    console.log(`[FORGOT_PASSWORD] Sent reset link to account owner: ${accountEmail}`);
+    res.json(genericSuccess);
   } catch (error) {
     console.error('[FORGOT_PASSWORD] Error generating/sending link:', error);
-    res.status(500).json({ success: false, error: error.message });
+    res.status(500).json({ success: false, error: 'Unable to process password reset request right now.' });
   }
 });
 
@@ -1798,6 +1919,101 @@ app.post('/api/submissions/external', express.json({ limit: '15mb' }), async (re
 });
 
 app.use(validateFirebaseIdToken);
+
+/**
+ * Editorial Leave Notification (Authenticated Endpoint)
+ */
+app.post('/api/submit-editorial-leave', express.json(), async (req, res) => {
+    try {
+        const { name, start, end, requiresApproval } = req.body || {};
+        if (!name || !start || !end || typeof name !== 'string' || typeof start !== 'string' || typeof end !== 'string') {
+            return res.status(400).json({ success: false, error: 'Name, start date, and end date are required.' });
+        }
+        const safeName = name.trim().slice(0, 120);
+        const safeStart = start.trim().slice(0, 32);
+        const safeEnd = end.trim().slice(0, 32);
+        const needsApproval = Boolean(requiresApproval);
+
+        console.log(`[LEAVE] New request from ${safeName} (submitted by ${req.user.email}): ${safeStart} to ${safeEnd} (Approval Required: ${needsApproval})`);
+        
+        const subject = `New Editorial Leave Request: ${safeName}${needsApproval ? ' [SUBJECT TO APPROVAL]' : ''}`;
+        const approvalNote = needsApproval 
+            ? `<div style="background: #fff4f4; border: 1px solid #ffc1c1; color: #cc0000; padding: 10px; margin-bottom: 15px; border-radius: 4px;">
+                 <b>⚠️ IMPORTANT:</b> This request includes a Monday or Friday and is <b>subject to approval</b>.
+               </div>`
+            : '';
+
+        const html = `
+            <div style="font-family: sans-serif; line-height: 1.5; color: #333;">
+                ${approvalNote}
+                <p>A new <b>Editorial Leave Request</b> has been submitted:</p>
+                <ul>
+                    <li><b>Name:</b> ${escapeHtmlServer(safeName)}</li>
+                    <li><b>Leave Date:</b> ${escapeHtmlServer(safeStart)} to ${escapeHtmlServer(safeEnd)}</li>
+                    <li><b>Submitted By:</b> ${escapeHtmlServer(req.user.email || '')}</li>
+                    <li><b>Link to Add to LeavePro:</b> <a href="https://combined-artistic-productions.leavepro.co.za/login/?next=/">LeavePro Login</a></li>
+                </ul>
+                <p style="font-size: 0.8rem; color: #666;">This notification was generated by the Editorial Leave Overview system.</p>
+            </div>
+        `;
+        
+        await notifyRelevantUsers('editorial_leave', subject, html);
+        
+        await admin.firestore().collection('leaves').add({
+            name: safeName,
+            start: safeStart,
+            end: safeEnd,
+            type: 'editorial',
+            submittedBy: req.user.uid,
+            submittedByEmail: req.user.email || '',
+            submittedAt: admin.firestore.FieldValue.serverTimestamp()
+        });
+        
+        res.json({ success: true, message: 'Notification sent and leave recorded' });
+    } catch (error) {
+        console.error('[LEAVE] Notification failed:', error);
+        res.status(500).json({ success: false, error: 'Failed to submit leave request.' });
+    }
+});
+
+/**
+ * Get All Shared Leaves (Authenticated)
+ */
+app.get('/api/get-editorial-leaves', async (req, res) => {
+    try {
+        const snapshot = await admin.firestore().collection('leaves')
+            .orderBy('start', 'asc')
+            .get();
+            
+        const leaves = snapshot.docs.map(doc => ({
+            id: doc.id,
+            ...doc.data()
+        }));
+        
+        res.json({ success: true, leaves });
+    } catch (error) {
+        console.error('[LEAVE] Fetch failed:', error);
+        res.status(500).json({ success: false, error: 'Failed to fetch leave records.' });
+    }
+});
+
+/**
+ * Delete Leave Entry (Admin / Editorial Production Only)
+ */
+app.delete('/api/delete-editorial-leave/:id', async (req, res) => {
+    try {
+        if (!hasAdminAccess(req.user)) {
+            return res.status(403).json({ success: false, error: 'Unauthorized: Admin access required to delete leave entries.' });
+        }
+        const { id } = req.params;
+        if (!id) return res.status(400).json({ success: false, error: 'Leave entry ID required.' });
+        await admin.firestore().collection('leaves').doc(id).delete();
+        res.json({ success: true, message: 'Leave entry deleted' });
+    } catch (error) {
+        console.error('[LEAVE] Delete failed:', error);
+        res.status(500).json({ success: false, error: 'Failed to delete leave entry.' });
+    }
+});
 
 /**
  * Fetch viewer submissions (email submissions and DStv tip-offs)
@@ -2017,19 +2233,58 @@ app.post('/api/viewer-submissions/resolve', express.json(), async (req, res) => 
 });
 
 /**
- * Decryption Proxy for Submissions Storage Files (Accessible by all logged in users)
+ * Decryption Proxy for Submissions Storage Files (Authorization Enforced)
  */
 app.get('/api/get-submission-file', async (req, res) => {
   try {
-    const storagePath = req.query.path;
+    const storagePath = typeof req.query.path === 'string' ? req.query.path.trim() : '';
+    const submissionId = typeof req.query.id === 'string' ? req.query.id.trim() : '';
     if (!storagePath) return res.status(400).json({ success: false, error: 'Path required' });
-    
-    // Safety check: ensure paths are only within submissions directory
-    if (!storagePath.startsWith('submissions/')) {
-      return res.status(403).json({ success: false, error: 'Forbidden: Can only access submissions files.' });
+
+    // Safety check: ensure paths are only within submissions directory and contain no traversal
+    if (!storagePath.startsWith('submissions/') || storagePath.includes('..') || storagePath.includes('\\')) {
+      return res.status(403).json({ success: false, error: 'Forbidden: Invalid storage path.' });
     }
 
-    console.log(`[STORAGE] Decrypting file for user: ${storagePath}`);
+    const isViewerSubmissionFile =
+      storagePath.startsWith('submissions/email_submission/') ||
+      storagePath.startsWith('submissions/dstv_tipoff/');
+    const isControlSheetFile = storagePath.startsWith('submissions/control_sheet/');
+
+    if (!hasAdminAccess(req.user) && !isViewerSubmissionFile && !isControlSheetFile) {
+      let authorized = false;
+      if (submissionId) {
+        const subDoc = await admin.firestore().collection('submissions').doc(submissionId).get();
+        if (subDoc.exists) {
+          const subData = subDoc.data();
+          const ownsFile =
+            subData.storagePath === storagePath ||
+            (Array.isArray(subData.files) && subData.files.some(f => f && f.storagePath === storagePath)) ||
+            (Array.isArray(subData.attachments) && subData.attachments.some(a => a && a.storagePath === storagePath));
+          if (ownsFile && isOwnerOfData(subData, req.user)) {
+            authorized = true;
+          }
+        }
+      } else {
+        // Fallback: check direct storagePath ownership in submissions collection
+        const directSnap = await admin.firestore().collection('submissions')
+          .where('storagePath', '==', storagePath)
+          .limit(3)
+          .get();
+        for (const doc of directSnap.docs) {
+          if (isOwnerOfData(doc.data(), req.user)) {
+            authorized = true;
+            break;
+          }
+        }
+      }
+
+      if (!authorized) {
+        return res.status(403).json({ success: false, error: 'Forbidden: You do not have permission to access this file.' });
+      }
+    }
+
+    console.log(`[STORAGE] Decrypting file for user ${req.user?.email || 'unknown'}: ${storagePath}`);
     const [fileBuffer] = await defaultBucket.file(storagePath).download();
     const decryptedBuffer = decryptBuffer(fileBuffer);
 
@@ -2042,8 +2297,10 @@ app.get('/api/get-submission-file', async (req, res) => {
     else if (ext === 'txt') mimeType = 'text/plain';
 
     res.setHeader('Content-Type', mimeType);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
     const disposition = req.query.inline === 'true' ? 'inline' : 'attachment';
-    res.setHeader('Content-Disposition', `${disposition}; filename="${storagePath.split('/').pop()}"`);
+    const safeFilename = sanitizeHeaderFilename(storagePath.split('/').pop());
+    res.setHeader('Content-Disposition', `${disposition}; filename="${safeFilename}"`);
     res.send(decryptedBuffer);
   } catch (error) {
     console.error('File decryption failed:', error);
@@ -2198,9 +2455,31 @@ async function processMultiFileStorageAndFirestore(req, formType, subfolder, fil
     ...encryptedMetadata
   };
 
-  // Attempt to associate with matching proposal if commissionNumber is provided
+  // Attempt to associate with matching proposal via explicit proposalId, commissionNumber, or storyTitle
+  const explicitProposalId = (metadata.proposalId || metadata.projectId || '').toString().trim();
+  if (explicitProposalId) {
+    try {
+      const propDoc = await admin.firestore().collection('proposals').doc(explicitProposalId).get();
+      if (propDoc.exists) {
+        const propData = propDoc.data();
+        docData.proposalId = propDoc.id;
+        docData.projectId = propDoc.id;
+        if (!docData.storyTitle || docData.storyTitle === 'Story' || docData.storyTitle === 'Carte Blanche Story') {
+          docData.storyTitle = propData.story_title || propData.storyTitle || docData.storyTitle;
+          docData.storyName = docData.storyTitle;
+        }
+        if ((!docData.commissionNumber || docData.commissionNumber === 'N/A' || docData.commissionNumber === '—') && propData.commissionNumber) {
+          docData.commissionNumber = propData.commissionNumber;
+        }
+        console.log(`[LEGAL-LINK] Form ${formType} explicitly linked to Proposal ${propDoc.id}`);
+      }
+    } catch (linkErr) {
+      console.warn(`[LEGAL-LINK] Could not link proposal by proposalId:`, linkErr.message);
+    }
+  }
+
   const commNum = metadata.commissionNumber || metadata.commission_number;
-  if (commNum && commNum.trim() && commNum.trim() !== 'N/A' && commNum.trim() !== '—') {
+  if (!docData.proposalId && commNum && commNum.trim() && commNum.trim() !== 'N/A' && commNum.trim() !== '—') {
     try {
       const propSnap = await admin.firestore().collection('proposals')
         .where('commissionNumber', '==', commNum.trim())
@@ -2214,6 +2493,28 @@ async function processMultiFileStorageAndFirestore(req, formType, subfolder, fil
       }
     } catch (linkErr) {
       console.warn(`[LEGAL-LINK] Could not link proposal by commNum:`, linkErr.message);
+    }
+  }
+
+  const candidateTitle = (metadata.storyTitle || metadata.storyName || '').toString().trim();
+  if (!docData.proposalId && candidateTitle && candidateTitle !== 'Story' && candidateTitle !== 'Carte Blanche Story') {
+    try {
+      const titleSnap = await admin.firestore().collection('proposals')
+        .where('story_title', '==', candidateTitle)
+        .limit(1)
+        .get();
+      if (!titleSnap.empty) {
+        const matched = titleSnap.docs[0];
+        const mData = matched.data();
+        docData.proposalId = matched.id;
+        docData.projectId = matched.id;
+        if ((!docData.commissionNumber || docData.commissionNumber === 'N/A' || docData.commissionNumber === '—') && mData.commissionNumber) {
+          docData.commissionNumber = mData.commissionNumber;
+        }
+        console.log(`[LEGAL-LINK] Form ${formType} linked to Proposal ${matched.id} (Title: ${candidateTitle})`);
+      }
+    } catch (linkErr) {
+      console.warn(`[LEGAL-LINK] Could not link proposal by storyTitle:`, linkErr.message);
     }
   }
 
@@ -2261,6 +2562,8 @@ async function processMultiFileStorageAndFirestore(req, formType, subfolder, fil
     submissionPath,
     fileRecords,
     proposalId: docData.proposalId || null,
+    storyTitle: docData.storyTitle || docData.storyName || '',
+    commissionNumber: docData.commissionNumber || '',
     shareToken: docData.shareToken || null,
     shareUrl: docData.shareUrl || null
   };
@@ -2453,8 +2756,11 @@ app.post('/api/init-co-sign-agreement', async (req, res) => {
         participantName: fields.participantName || fields.fullName || contributorName,
         idNumber: fields.idNumber || fields.participantId || parsedMeta.participantId || '',
         participantId: fields.idNumber || fields.participantId || parsedMeta.participantId || '',
-        phone: fields.phone || fields.contactNumber || fields.participantContact || parsedMeta.participantContact || '',
-        contactNumber: fields.contactNumber || fields.phone || fields.participantContact || parsedMeta.participantContact || '',
+        phone: fields.ownerPhone || fields.phone || fields.contactNumber || fields.participantContact || parsedMeta.ownerPhone || parsedMeta.participantContact || '',
+        ownerPhone: fields.ownerPhone || fields.phone || parsedMeta.ownerPhone || '',
+        email: fields.ownerEmail || fields.email || parsedMeta.ownerEmail || '',
+        ownerEmail: fields.ownerEmail || fields.email || parsedMeta.ownerEmail || '',
+        contactNumber: fields.contactNumber || fields.ownerPhone || fields.phone || fields.participantContact || parsedMeta.participantContact || '',
         participantContact: fields.contactNumber || fields.phone || fields.participantContact || parsedMeta.participantContact || '',
         childName: fields.childName || fields.minorName || parsedMeta.childName || '',
         minorName: fields.minorName || fields.childName || parsedMeta.childName || '',
@@ -2517,8 +2823,22 @@ app.get('/api/get-form-for-countersign/:id', async (req, res) => {
     const { id } = req.params;
     if (!id) return res.status(400).json({ success: false, error: 'Submission ID is required.' });
 
-    let doc = await admin.firestore().collection('submissions').doc(id).get();
-    if (!doc.exists) {
+    const isAuthenticated = Boolean(req.user);
+    let doc = null;
+
+    if (isAuthenticated) {
+      doc = await admin.firestore().collection('submissions').doc(id).get();
+      if (!doc.exists) {
+        const tokenQuery = await admin.firestore().collection('submissions')
+          .where('shareToken', '==', id)
+          .limit(1)
+          .get();
+        if (!tokenQuery.empty) {
+          doc = tokenQuery.docs[0];
+        }
+      }
+    } else {
+      // Unauthenticated guest co-signers MUST look up by unguessable shareToken (never raw doc ID)
       const tokenQuery = await admin.firestore().collection('submissions')
         .where('shareToken', '==', id)
         .limit(1)
@@ -2544,13 +2864,54 @@ app.get('/api/get-form-for-countersign/:id', async (req, res) => {
       }
     }
 
+    if (isAuthenticated) {
+      if (!hasAdminAccess(req.user) && !isOwnerOfData(data, req.user)) {
+        return res.status(403).json({ success: false, error: 'Unauthorized: You do not have access to this agreement.' });
+      }
+      return res.json({
+        success: true,
+        submission: {
+          id: doc.id,
+          isLocked,
+          isExpired,
+          ...data
+        }
+      });
+    }
+
+    // Guest co-signer response: never expose full PII if already locked or expired
+    if (isLocked || isExpired) {
+      return res.json({
+        success: true,
+        submission: {
+          id: doc.id,
+          formType: data.formType || '',
+          formTitle: data.formTitle || '',
+          status,
+          isLocked,
+          isExpired
+        }
+      });
+    }
+
+    // Guest co-signer on active unlocked link: return only fields needed for signing (strip internal/storage fields)
+    const {
+      submittedBy,
+      submittedByEmail,
+      permittedUids,
+      files,
+      storagePath,
+      attachments,
+      ...guestSafeData
+    } = data;
+
     res.json({
       success: true,
       submission: {
         id: doc.id,
         isLocked,
         isExpired,
-        ...data
+        ...guestSafeData
       }
     });
   } catch (error) {
@@ -2566,7 +2927,7 @@ app.post('/api/cosign-form', async (req, res) => {
 
     let subDocRef = null;
     let subDoc = null;
-    if (submissionId) {
+    if (req.user && submissionId) {
       subDocRef = admin.firestore().collection('submissions').doc(submissionId);
       subDoc = await subDocRef.get();
     }
@@ -2586,6 +2947,17 @@ app.post('/api/cosign-form', async (req, res) => {
     }
 
     const subData = subDoc.data();
+    // Require matching shareToken for unauthenticated guest co-signers
+    if (!req.user && (!shareToken || !subData.shareToken || shareToken !== subData.shareToken)) {
+      return res.status(403).json({ success: false, error: 'Invalid or missing signing token.' });
+    }
+    if (subData.tokenExpiresAt) {
+      const expDate = subData.tokenExpiresAt.toDate ? subData.tokenExpiresAt.toDate() : new Date(subData.tokenExpiresAt);
+      if (Date.now() > expDate.getTime()) {
+        return res.status(410).json({ success: false, error: 'This signing link has expired.' });
+      }
+    }
+
     const currentStatus = subData.status || '';
 
     // Enforce lock: document cannot be edited or submitted via public link once co-signed
@@ -2792,7 +3164,7 @@ app.post('/api/countersign-form', async (req, res) => {
       'storyName', 'storyTitle', 'commissionNumber',
       'fullName', 'participantName', 'contributorName', 'artistName', 'guardianName', 'parentName', 'ownerName', 'locationOwnerName', 'licensorName', 'footageOwnerName', 'musicOwnerName', 'ownerSignatory',
       'idNumber', 'participantId', 'guardianId', 'parentId', 'parentIdNumber', 'ownerId',
-      'phone', 'contactNumber', 'participantContact', 'email', 'submitterEmail',
+      'phone', 'ownerPhone', 'contactNumber', 'participantContact', 'email', 'ownerEmail', 'submitterEmail',
       'minorName', 'childName', 'minorAge',
       'propertyAddress', 'locationAddress', 'place', 'filmingDate', 'dateOfFilming',
       'trackTitle', 'musicTracks', 'trackDuration', 'publisherName', 'musicOwnerCompany', 'ownerEntity',
@@ -2815,6 +3187,8 @@ app.post('/api/countersign-form', async (req, res) => {
     if (fields.idNumber && !fields.participantId) updatePayload.participantId = fields.idNumber.trim();
     if (fields.participantId && !fields.idNumber) updatePayload.idNumber = fields.participantId.trim();
     if (fields.phone && !fields.participantContact) updatePayload.participantContact = fields.phone.trim();
+    if (fields.ownerPhone && !fields.phone) updatePayload.phone = fields.ownerPhone.trim();
+    if (fields.ownerEmail && !fields.email) updatePayload.email = fields.ownerEmail.trim();
     if (fields.contactNumber && !fields.participantContact) updatePayload.participantContact = fields.contactNumber.trim();
 
     if (!subData.proposalId && commNum && commNum.trim() && commNum.trim() !== 'N/A' && commNum.trim() !== '—') {
@@ -2983,7 +3357,9 @@ app.post('/api/send-footage-release-agreement', async (req, res) => {
         licensorEntity: footageOwnerCompany,
         ownerName: footageOwnerName,
         phone,
+        ownerPhone: phone,
         email,
+        ownerEmail: email,
         footageDescription,
         courtesyCredit,
         storyTitle,
@@ -3131,6 +3507,7 @@ app.post('/api/send-participant-release', async (req, res) => {
       req, 'participant_release', 'participant_release', files,
       {
         submissionId: fields.submissionId || null,
+        proposalId: fields.proposalId || null,
         fullName,
         participantName: fullName,
         contributorName: fullName,
@@ -3209,7 +3586,10 @@ app.post('/api/send-participant-release', async (req, res) => {
       return res.status(200).json({
         success: true,
         status: formStatus,
-        firestoreDocId: dbResult.firestoreDocId
+        firestoreDocId: dbResult.firestoreDocId,
+        proposalId: dbResult.proposalId || null,
+        storyTitle: dbResult.storyTitle || storyTitle,
+        commissionNumber: dbResult.commissionNumber || commissionNumber
       });
     } else {
       await sendProducerCosignedNotification({
@@ -3291,6 +3671,7 @@ app.post('/api/send-minor-release', async (req, res) => {
       req, 'minor_release', 'minor_release', files,
       {
         submissionId: fields.submissionId || null,
+        proposalId: fields.proposalId || null,
         childName, minorName, minorAge,
         parentName, guardianName, fullName: parentName, contributorName: `${guardianName} (Parent/Guardian of ${minorName || 'Child'})`,
         parentId: parentIdNumber, parentIdNumber, guardianId: parentIdNumber,
@@ -3448,6 +3829,7 @@ app.post('/api/send-location-agreement', async (req, res) => {
       req, 'location_agreement', 'location_agreement', files,
       {
         submissionId: fields.submissionId || null,
+        proposalId: fields.proposalId || null,
         locationOwnerName,
         ownerName: locationOwnerName,
         fullName: locationOwnerName,
@@ -3822,6 +4204,21 @@ app.get('/api/list-producers', async (req, res) => {
   }
 });
 
+app.get('/api/footage-agreement-contacts', async (req, res) => {
+  try {
+    const agreementIndex = await loadSignedFootageAgreementIndex();
+    res.json({
+      success: true,
+      agreements: agreementIndex.map(({ id, names, normNames, commissionNumber, storyName, status, email, phone, contact }) => ({
+        id, names, normNames, commissionNumber, storyName, status, email, phone, contact
+      }))
+    });
+  } catch (error) {
+    console.error('[FOOTAGE-CONTACTS] Lookup failed:', error);
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
 app.get('/api/insert-footage-stories', async (req, res) => {
   try {
     const all = req.query.all === 'true';
@@ -3841,13 +4238,15 @@ app.get('/api/insert-footage-stories', async (req, res) => {
       subQuery = subQuery.where('submittedBy', '==', req.user.uid);
     }
 
-    const subSnapshot = await subQuery.orderBy('submittedAt', 'desc').get();
-
-    // 2. Fetch accepted and paid proposals (filter date in-memory to avoid composite index requirement)
+    // 2. Fetch accepted and paid proposals & signed footage agreements in parallel
     const propQuery = admin.firestore().collection('proposals')
       .where('status', 'in', ['accepted', 'paid']);
 
-    const propSnapshot = await propQuery.get();
+    const [subSnapshot, propSnapshot, agreementIndex] = await Promise.all([
+      subQuery.orderBy('submittedAt', 'desc').get(),
+      propQuery.get(),
+      loadSignedFootageAgreementIndex()
+    ]);
 
     // 3. Combine and deduplicate (prioritizing submissions with footage)
     const uniqueMap = new Map();
@@ -3855,13 +4254,34 @@ app.get('/api/insert-footage-stories', async (req, res) => {
     subSnapshot.docs.forEach(doc => {
       const data = doc.data();
       const name = data.storyName || data.story_name || data.story_title || data.storyTitle || 'Unnamed Story';
-      const key = `${name.toLowerCase().trim()}_${data.commissionNumber || ''}`;
+      const commNum = data.commissionNumber || '';
+      const key = `${name.toLowerCase().trim()}_${commNum}`;
+      const resolvedFootage = decryptFootageList(data.footage).map(f => {
+        const existingContact = typeof f.contact === 'string' ? f.contact.trim() : '';
+        if (isRealContactInfo(existingContact)) {
+          return { ...f, contact: existingContact };
+        }
+        const match = lookupContactFromAgreementIndex(f.source, commNum, name, agreementIndex);
+        if (match && match.contact) {
+          return {
+            ...f,
+            contact: match.contact,
+            _contactSource: 'signed_agreement',
+            _matchedAgreementId: match.id
+          };
+        }
+        return {
+          ...f,
+          contact: '',
+          _contactMissing: true
+        };
+      });
       uniqueMap.set(key, { 
         id: doc.id, 
         storyName: name,
-        commissionNumber: data.commissionNumber || '',
+        commissionNumber: commNum,
         submittedAt: data.submittedAt,
-        footage: data.footage || [],
+        footage: resolvedFootage,
         isProposal: false
       });
     });
@@ -4583,9 +5003,12 @@ app.delete('/api/proposal-legal-forms/:id', async (req, res) => {
   }
 });
 
-app.post('/api/delete-file', async (req, res) => {
+app.post('/api/delete-file', express.json(), async (req, res) => {
   try {
-    const { submissionId, storagePath } = req.body;
+    const { submissionId, storagePath } = req.body || {};
+    if (!submissionId || !storagePath || typeof storagePath !== 'string' || storagePath.includes('..')) {
+      return res.status(400).json({ success: false, error: 'Valid submissionId and storagePath are required.' });
+    }
     const docRef = admin.firestore().collection('submissions').doc(submissionId);
     const doc = await docRef.get();
     if (!doc.exists) return res.status(404).json({ success: false, error: 'Not found' });
@@ -4594,6 +5017,15 @@ app.post('/api/delete-file', async (req, res) => {
     const isAdmin = AUTHORIZED_ADMIN_ROLES.includes(req.user.role);
     if (!isOwnerOfData(data, req.user) && !isAdmin) return res.status(403).json({ success: false, error: 'Unauthorized' });
 
+    // Verify storagePath actually belongs to this submission before deleting from Storage
+    const belongsToSubmission =
+      data.storagePath === storagePath ||
+      (Array.isArray(data.files) && data.files.some(f => f && f.storagePath === storagePath)) ||
+      (Array.isArray(data.attachments) && data.attachments.some(a => a && a.storagePath === storagePath));
+    if (!belongsToSubmission) {
+      return res.status(404).json({ success: false, error: 'File does not belong to this submission.' });
+    }
+
     // 1. Delete from Storage
     try {
       await defaultBucket.file(storagePath).delete();
@@ -4601,7 +5033,11 @@ app.post('/api/delete-file', async (req, res) => {
 
     // 2. Remove from Firestore array
     const newFiles = (data.files || []).filter(f => f.storagePath !== storagePath);
-    await docRef.update({ files: newFiles });
+    const updateData = { files: newFiles };
+    if (data.storagePath === storagePath) {
+      updateData.storagePath = null;
+    }
+    await docRef.update(updateData);
 
     res.json({ success: true });
   } catch (error) {
@@ -4737,6 +5173,7 @@ app.get('/api/get-footage-by-comm/:commNum', async (req, res) => {
       return res.status(403).json({ success: false, error: 'Access denied' });
     }
 
+    docs[0].footage = decryptFootageList(docs[0].footage);
     res.json({ success: true, footage: docs[0] });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
@@ -4761,6 +5198,7 @@ app.get('/api/get-footage-by-project/:projectId', async (req, res) => {
       return res.status(403).json({ success: false, error: 'Access denied' });
     }
 
+    docs[0].footage = decryptFootageList(docs[0].footage);
     res.json({ success: true, footage: docs[0] });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
@@ -4785,6 +5223,7 @@ app.get('/api/get-footage-by-title/:storyTitle', async (req, res) => {
       return res.status(403).json({ success: false, error: 'Access denied' });
     }
 
+    docs[0].footage = decryptFootageList(docs[0].footage);
     res.json({ success: true, footage: docs[0] });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
@@ -5683,23 +6122,27 @@ app.get('/api/commissioned-stories', async (req, res) => {
 app.get('/api/proposal-legal-forms', async (req, res) => {
   try {
     const { proposalId, commNum } = req.query;
-    if (!proposalId && !commNum) {
+    const cleanPropId = (proposalId || '').toString().trim();
+    const cleanComm = (commNum || '').toString().trim();
+    const hasValidComm = Boolean(cleanComm && cleanComm !== 'N/A' && cleanComm !== '—');
+
+    if (!cleanPropId && !hasValidComm) {
       return res.status(400).json({ success: false, error: 'Provide proposalId or commNum' });
     }
 
     const db = admin.firestore();
     let query = db.collection('submissions');
 
-    // Fetch by proposalId or commNum
-    if (proposalId && commNum) {
+    // Fetch by proposalId or valid commNum
+    if (cleanPropId && hasValidComm) {
       query = query.where(admin.firestore.Filter.or(
-        admin.firestore.Filter.where('proposalId', '==', proposalId),
-        admin.firestore.Filter.where('commissionNumber', '==', commNum.trim())
+        admin.firestore.Filter.where('proposalId', '==', cleanPropId),
+        admin.firestore.Filter.where('commissionNumber', '==', cleanComm)
       ));
-    } else if (proposalId) {
-      query = query.where('proposalId', '==', proposalId);
+    } else if (cleanPropId) {
+      query = query.where('proposalId', '==', cleanPropId);
     } else {
-      query = query.where('commissionNumber', '==', commNum.trim());
+      query = query.where('commissionNumber', '==', cleanComm);
     }
 
     const snapshot = await query.get();
@@ -5708,7 +6151,9 @@ app.get('/api/proposal-legal-forms', async (req, res) => {
       .filter(doc => !excludedDeliverableTypes.includes(doc.data().formType))
       .map(doc => {
       const data = doc.data();
+      const isImportedPdf = Boolean(data.isImportedPdf || data.source === 'imported_pdf');
       const hasPartSig = !!(
+        isImportedPdf ||
         (data.participantSignature && data.participantSignature.trim().length > 50) ||
         (data.parentSignature && data.parentSignature.trim().length > 50) ||
         (data.guardianSignature && data.guardianSignature.trim().length > 50) ||
@@ -5723,11 +6168,11 @@ app.get('/api/proposal-legal-forms', async (req, res) => {
         data.countersignedAt ||
         (data.status === 'PENDING_APPROVAL' || data.status === 'APPROVED' || data.status === 'completed' || data.status === 'approved')
       );
-      const hasProdSig = !!(data.producerSignature && data.producerSignature.trim().length > 50);
+      const hasProdSig = !!(isImportedPdf || (data.producerSignature && data.producerSignature.trim().length > 50));
 
       const isCoSignType = ['participant_release', 'minor_release', 'location_agreement', 'music_agreement', 'footage_agreement', 'footage_release_agreement', 'footage_release'].includes(data.formType);
-      let effectiveStatus = !isCoSignType ? 'completed' : (data.status || 'pending');
-      if (isCoSignType && hasPartSig && effectiveStatus !== 'completed' && effectiveStatus !== 'APPROVED' && effectiveStatus !== 'approved') {
+      let effectiveStatus = isImportedPdf ? 'APPROVED' : (!isCoSignType ? 'completed' : (data.status || 'pending'));
+      if (!isImportedPdf && isCoSignType && hasPartSig && effectiveStatus !== 'completed' && effectiveStatus !== 'APPROVED' && effectiveStatus !== 'approved') {
         effectiveStatus = 'PENDING_APPROVAL';
       }
 
@@ -5739,6 +6184,10 @@ app.get('/api/proposal-legal-forms', async (req, res) => {
         contributorName: data.fullName || data.contributorName || data.ownerName || data.travelerName || data.artistName || data.licensorName || 'Contributor',
         producerName: data.producerName || '',
         status: effectiveStatus,
+        isImportedPdf,
+        notes: data.notes || '',
+        importedBy: data.importedBy || null,
+        originalFilename: data.originalFilename || (data.files && data.files[0] ? data.files[0].filename : ''),
         hasParticipantSig: hasPartSig,
         hasProducerSig: hasProdSig,
         shareToken: data.shareToken || null,
@@ -5765,6 +6214,364 @@ app.get('/api/proposal-legal-forms', async (req, res) => {
     res.json({ success: true, forms });
   } catch (error) {
     console.error('Error fetching proposal legal forms:', error);
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+/**
+ * SEARCH STORIES / PROPOSALS FOR IMPORTING OR LINKING LEGAL FORMS
+ * Accessible to all authenticated users (admins see all, producers see their own)
+ */
+app.get('/api/legal-forms/stories/search', async (req, res) => {
+  try {
+    const q = String(req.query.q || '').trim().toLowerCase();
+    const isAdmin = hasAdminAccess(req.user) && !req.user?.isMasquerading;
+
+    const [snap, userMap] = await Promise.all([
+      admin.firestore().collection('proposals')
+        .select(
+          'story_title', 'storyTitle', 'title',
+          'commissionNumber', 'commNum', 'status',
+          'submittedBy', 'submittedByEmail', 'submittedByName', 'submittedBySurname',
+          'historicalSubmitterName', 'producerName', 'producer', 'producerEmail',
+          'permittedUids', 'submittedAt', 'acceptedAt', 'paidAt', 'lastUpdatedAt'
+        )
+        .get(),
+      getCachedUserMap()
+    ]);
+
+    const stories = [];
+    snap.docs.forEach(doc => {
+      const d = doc.data();
+      const statusRaw = String(d.status || 'pending').toLowerCase().trim();
+      if (statusRaw === 'rejected' || statusRaw === 'decommissioned' || statusRaw === 'deleted') {
+        return;
+      }
+
+      let prodName = '';
+      if (d.submittedBy && userMap[d.submittedBy]) {
+        prodName = `${userMap[d.submittedBy].name || ''} ${userMap[d.submittedBy].surname || ''}`.trim();
+      }
+      if (!prodName) {
+        prodName = (d.submittedByName && d.submittedBySurname)
+          ? `${d.submittedByName} ${d.submittedBySurname}`.trim()
+          : (d.historicalSubmitterName || d.producerName || d.producer || d.submittedByName || '');
+      }
+
+      if (!isAdmin && !isStorySubmittedByUser(d, req.user) && !isOwnerOfData(d, req.user)) {
+        return;
+      }
+
+      const title = String(d.story_title || d.storyTitle || d.title || 'Untitled Story').trim();
+      const comm = String(d.commissionNumber || d.commNum || '').trim();
+      const rawTs = d.lastUpdatedAt || d.acceptedAt || d.submittedAt || d.paidAt;
+      let sortTs = 0;
+      if (rawTs) {
+        if (typeof rawTs.toMillis === 'function') sortTs = rawTs.toMillis();
+        else if (typeof rawTs._seconds === 'number') sortTs = rawTs._seconds * 1000;
+        else if (typeof rawTs.seconds === 'number') sortTs = rawTs.seconds * 1000;
+        else sortTs = new Date(rawTs).getTime() || 0;
+      }
+
+      stories.push({
+        id: doc.id,
+        proposalId: doc.id,
+        storyTitle: title,
+        commissionNumber: comm === '—' || comm === 'N/A' ? '' : comm,
+        producerName: prodName,
+        status: statusRaw,
+        sortTs
+      });
+    });
+
+    const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
+    const matched = tokens.length === 0
+      ? stories
+      : stories.filter(s => {
+          const hay = `${s.commissionNumber} ${s.storyTitle} ${s.producerName}`.toLowerCase();
+          return tokens.every(tok => hay.includes(tok));
+        });
+
+    matched.sort((a, b) => {
+      if (q) {
+        const aComm = a.commissionNumber.toLowerCase();
+        const bComm = b.commissionNumber.toLowerCase();
+        if (aComm === q && bComm !== q) return -1;
+        if (bComm === q && aComm !== q) return 1;
+        if (aComm.startsWith(q) && !bComm.startsWith(q)) return -1;
+        if (bComm.startsWith(q) && !aComm.startsWith(q)) return 1;
+
+        const aTitle = a.storyTitle.toLowerCase();
+        const bTitle = b.storyTitle.toLowerCase();
+        if (aTitle === q && bTitle !== q) return -1;
+        if (bTitle === q && aTitle !== q) return 1;
+        if (aTitle.startsWith(q) && !bTitle.startsWith(q)) return -1;
+        if (bTitle.startsWith(q) && !aTitle.startsWith(q)) return 1;
+      }
+      return (b.sortTs || 0) - (a.sortTs || 0);
+    });
+
+    res.json({
+      success: true,
+      stories: matched.slice(0, 30).map(({ sortTs, ...rest }) => rest)
+    });
+  } catch (error) {
+    console.error('[LEGAL-STORIES-SEARCH] Failed:', error);
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+/**
+ * IMPORT AN ALREADY-SIGNED PDF AND LINK IT TO A STORY / PROPOSAL
+ */
+app.post('/api/import-signed-legal-pdf', async (req, res) => {
+  try {
+    const { fields, files } = await parseMultipart(req);
+    if (!files || files.length === 0) {
+      return res.status(400).json({ success: false, error: 'Please select a signed PDF file to import.' });
+    }
+
+    const pdfFile = files[0];
+    const origName = (pdfFile.filename || 'Signed_Form.pdf').trim();
+    const isPdfExt = origName.toLowerCase().endsWith('.pdf');
+    const isPdfMime = (pdfFile.mimeType || '').toLowerCase().includes('pdf');
+    const hasPdfMagic = pdfFile.buffer && pdfFile.buffer.length >= 4 && pdfFile.buffer.subarray(0, 4).toString('utf8') === '%PDF';
+
+    if (!isPdfExt && !isPdfMime && !hasPdfMagic) {
+      return res.status(400).json({ success: false, error: 'Only PDF files (.pdf) can be imported.' });
+    }
+    if (!pdfFile.buffer || pdfFile.buffer.length === 0) {
+      return res.status(400).json({ success: false, error: 'The selected PDF file is empty.' });
+    }
+    if (pdfFile.buffer.length > 20 * 1024 * 1024) {
+      return res.status(400).json({ success: false, error: 'PDF file exceeds the 20MB maximum size limit.' });
+    }
+
+    const formTypeTitleMap = {
+      'participant_release': 'Participant Release Form',
+      'minor_release': 'Minor Release Form',
+      'location_agreement': 'Location Agreement',
+      'footage_agreement': 'Footage Agreement',
+      'footage_release_agreement': 'Footage Agreement',
+      'music_agreement': 'Music Agreement',
+      'insert_sheet': 'Insert Sheet',
+      'travel_booking': 'Travel Booking Form',
+      'other_release': 'Signed Legal Form'
+    };
+
+    let formType = String(fields.formType || 'participant_release').trim().toLowerCase();
+    if (formType === 'footage_release_agreement' || formType === 'footage_release') {
+      formType = 'footage_agreement';
+    }
+    if (!formTypeTitleMap[formType]) {
+      formType = 'other_release';
+    }
+    const formTitle = formTypeTitleMap[formType];
+
+    const isAdmin = hasAdminAccess(req.user) && !req.user?.isMasquerading;
+    let proposalId = String(fields.proposalId || '').trim();
+    let commissionNumber = String(fields.commissionNumber || '').trim();
+    let storyTitle = String(fields.storyTitle || fields.storyName || '').trim();
+    let producerName = String(fields.producerName || '').trim();
+    let producerEmail = String(fields.producerEmail || '').trim();
+
+    if (proposalId) {
+      const propDoc = await admin.firestore().collection('proposals').doc(proposalId).get();
+      if (!propDoc.exists) {
+        return res.status(404).json({ success: false, error: 'Selected story/proposal was not found.' });
+      }
+      const propData = propDoc.data();
+      if (!isAdmin && !isStorySubmittedByUser(propData, req.user) && !isOwnerOfData(propData, req.user)) {
+        return res.status(403).json({ success: false, error: 'You do not have permission to import forms to this story.' });
+      }
+      if (!storyTitle) storyTitle = String(propData.story_title || propData.storyTitle || '').trim();
+      if (!commissionNumber && propData.commissionNumber) commissionNumber = String(propData.commissionNumber).trim();
+      if (!producerName) {
+        producerName = (propData.submittedByName && propData.submittedBySurname)
+          ? `${propData.submittedByName} ${propData.submittedBySurname}`.trim()
+          : String(propData.historicalSubmitterName || propData.producerName || propData.producer || '').trim();
+      }
+      if (!producerEmail) {
+        producerEmail = String(propData.producerEmail || propData.submittedByEmail || '').trim();
+      }
+    } else if (commissionNumber && commissionNumber !== 'N/A' && commissionNumber !== '—') {
+      const propSnap = await admin.firestore().collection('proposals')
+        .where('commissionNumber', '==', commissionNumber)
+        .limit(1)
+        .get();
+      if (!propSnap.empty) {
+        const propDoc = propSnap.docs[0];
+        const propData = propDoc.data();
+        if (!isAdmin && !isStorySubmittedByUser(propData, req.user) && !isOwnerOfData(propData, req.user)) {
+          return res.status(403).json({ success: false, error: 'You do not have permission to import forms to this story.' });
+        }
+        proposalId = propDoc.id;
+        if (!storyTitle) storyTitle = String(propData.story_title || propData.storyTitle || '').trim();
+        if (!producerName) {
+          producerName = (propData.submittedByName && propData.submittedBySurname)
+            ? `${propData.submittedByName} ${propData.submittedBySurname}`.trim()
+            : String(propData.historicalSubmitterName || propData.producerName || propData.producer || '').trim();
+        }
+        if (!producerEmail) {
+          producerEmail = String(propData.producerEmail || propData.submittedByEmail || '').trim();
+        }
+      }
+    } else {
+      return res.status(400).json({ success: false, error: 'Please select a story or provide a commission number.' });
+    }
+
+    if (!producerName) {
+      producerName = `${req.user.firstName || ''} ${req.user.lastName || ''}`.trim() || req.user.name || req.user.email || 'Producer';
+    }
+    if (!producerEmail) {
+      producerEmail = req.user.email || '';
+    }
+
+    const baseNameNoExt = origName.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ').trim();
+    const contributorName = String(fields.contributorName || fields.fullName || '').trim() || baseNameNoExt || 'Signed Form';
+    const notes = String(fields.notes || '').trim();
+
+    const safeFileName = origName.replace(/[^a-zA-Z0-9._-]/g, '_');
+    const storageFileName = safeFileName.toLowerCase().endsWith('.pdf') ? safeFileName : `${safeFileName}.pdf`;
+
+    const preparedFiles = [{
+      fieldname: 'dualSignedPdf',
+      filename: `Executed_${storageFileName}`,
+      buffer: pdfFile.buffer,
+      mimeType: 'application/pdf'
+    }];
+
+    const dbResult = await processMultiFileStorageAndFirestore(
+      req,
+      formType,
+      formType,
+      preparedFiles,
+      {
+        proposalId: proposalId || null,
+        projectId: proposalId || null,
+        storyTitle: storyTitle || 'Story',
+        storyName: storyTitle || 'Story',
+        commissionNumber: commissionNumber || 'N/A',
+        producerName,
+        producerEmail,
+        fullName: contributorName,
+        contributorName,
+        participantName: contributorName,
+        ownerName: contributorName,
+        formTitle,
+        notes,
+        originalFilename: origName,
+        isImportedPdf: true,
+        source: 'imported_pdf',
+        status: 'APPROVED',
+        importedBy: req.user.email || '',
+        importedByUid: req.user.uid || '',
+        importedAt: admin.firestore.FieldValue.serverTimestamp(),
+        approvedAt: admin.firestore.FieldValue.serverTimestamp(),
+        completedAt: admin.firestore.FieldValue.serverTimestamp()
+      }
+    );
+
+    if (String(fields.sendEmail || '').toLowerCase() === 'true') {
+      try {
+        const { subject, html } = buildFormEmailDetails({
+          formTitle: `${formTitle} (Imported Signed PDF)`,
+          commissionNumber: commissionNumber || 'N/A',
+          storyTitle: storyTitle || 'Story',
+          producerName
+        });
+        await notifyRelevantUsers(
+          formType === 'other_release' ? 'participant_release' : formType,
+          subject,
+          html,
+          [{
+            filename: storageFileName,
+            content: pdfFile.buffer,
+            contentType: 'application/pdf'
+          }],
+          [req.user.email, producerEmail].filter(Boolean)
+        );
+      } catch (emailErr) {
+        console.warn('[IMPORT-PDF] Optional email send failed:', emailErr.message);
+      }
+    }
+
+    res.status(200).json({
+      success: true,
+      id: dbResult.firestoreDocId,
+      firestoreDocId: dbResult.firestoreDocId,
+      proposalId: dbResult.proposalId || proposalId || null,
+      commissionNumber: dbResult.commissionNumber || commissionNumber || 'N/A',
+      storyTitle: dbResult.storyTitle || storyTitle,
+      formType,
+      contributorName,
+      file: dbResult.fileRecords && dbResult.fileRecords[0] ? dbResult.fileRecords[0] : null
+    });
+  } catch (error) {
+    console.error('[IMPORT-PDF] Failed:', error);
+    res.status(500).json({ success: false, error: error.message || 'Failed to import signed PDF.' });
+  }
+});
+
+/**
+ * LINK AN EXISTING SIGNED LEGAL FORM SUBMISSION TO A STORY / PROPOSAL
+ */
+app.post('/api/link-legal-form-to-story', express.json(), async (req, res) => {
+  try {
+    const submissionId = String(req.body?.submissionId || '').trim();
+    const proposalId = String(req.body?.proposalId || '').trim();
+
+    if (!submissionId || !proposalId) {
+      return res.status(400).json({ success: false, error: 'submissionId and proposalId are required.' });
+    }
+
+    const db = admin.firestore();
+    const [subDoc, propDoc] = await Promise.all([
+      db.collection('submissions').doc(submissionId).get(),
+      db.collection('proposals').doc(proposalId).get()
+    ]);
+
+    if (!subDoc.exists) {
+      return res.status(404).json({ success: false, error: 'Form submission not found.' });
+    }
+    if (!propDoc.exists) {
+      return res.status(404).json({ success: false, error: 'Target story/proposal not found.' });
+    }
+
+    const propData = propDoc.data();
+    const isAdmin = hasAdminAccess(req.user) && !req.user?.isMasquerading;
+    if (!isAdmin && !isStorySubmittedByUser(propData, req.user) && !isOwnerOfData(propData, req.user)) {
+      return res.status(403).json({ success: false, error: 'You do not have permission to link forms to this story.' });
+    }
+
+    const storyTitle = String(propData.story_title || propData.storyTitle || '').trim();
+    const commissionNumber = String(propData.commissionNumber || '').trim();
+
+    const updatePayload = {
+      proposalId: propDoc.id,
+      projectId: propDoc.id,
+      linkedAt: admin.firestore.FieldValue.serverTimestamp(),
+      linkedBy: req.user.email || ''
+    };
+    if (storyTitle) {
+      updatePayload.storyTitle = storyTitle;
+      updatePayload.storyName = storyTitle;
+    }
+    if (commissionNumber) {
+      updatePayload.commissionNumber = commissionNumber;
+    }
+
+    await db.collection('submissions').doc(submissionId).set(updatePayload, { merge: true });
+
+    res.json({
+      success: true,
+      submissionId,
+      proposalId: propDoc.id,
+      storyTitle,
+      commissionNumber: commissionNumber || 'N/A'
+    });
+  } catch (error) {
+    console.error('[LINK-LEGAL-FORM] Failed:', error);
     res.status(500).json({ success: false, error: error.message });
   }
 });
@@ -5998,16 +6805,6 @@ app.get('/api/search', async (req, res) => {
   }
 });
 
-app.get('/api/debug/proposals', async (req, res) => {
-  try {
-    const docRef = admin.firestore().collection('proposals').doc('JuzkNpP44qplQ0s9CJgk');
-    const doc = await docRef.get();
-    res.json(doc.exists ? doc.data() : { error: 'Not found' });
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  }
-});
-
 app.get('/api/admin/proposals', async (req, res) => {
   try {
     if (!hasAdminAccess(req.user)) {
@@ -6056,10 +6853,12 @@ app.get('/api/admin/proposals', async (req, res) => {
  */
 app.get('/api/admin/get-file', async (req, res) => {
   try {
-    const storagePath = req.query.path;
-    if (!storagePath) return res.status(400).json({ success: false, error: 'Path required' });
+    const storagePath = typeof req.query.path === 'string' ? req.query.path.trim() : '';
+    if (!storagePath || storagePath.includes('..') || storagePath.includes('\\')) {
+      return res.status(400).json({ success: false, error: 'Valid path required' });
+    }
 
-    const isControlSheet = storagePath.includes('control_sheet');
+    const isControlSheet = storagePath.startsWith('submissions/control_sheet/');
     const isAuthorized = hasAdminAccess(req.user) || (isControlSheet && AUTHORIZED_LOGGED_IN_ROLES.includes(req.user?.role));
     if (!isAuthorized) return res.status(403).json({ success: false, error: 'Unauthorized' });
 
@@ -6069,8 +6868,10 @@ app.get('/api/admin/get-file', async (req, res) => {
     const decryptedBuffer = decryptBuffer(fileBuffer);
 
     res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
     const disposition = req.query.inline === 'true' ? 'inline' : 'attachment';
-    res.setHeader('Content-Disposition', `${disposition}; filename="${storagePath.split('/').pop()}"`);
+    const safeFilename = sanitizeHeaderFilename(storagePath.split('/').pop());
+    res.setHeader('Content-Disposition', `${disposition}; filename="${safeFilename}"`);
     res.send(decryptedBuffer);
   } catch (error) {
     console.error('File decryption failed:', error);
@@ -6282,9 +7083,12 @@ app.post('/api/update-profile', express.json(), async (req, res) => {
 
 app.post('/api/change-my-password', express.json(), async (req, res) => {
   try {
-    const { newPassword } = req.body;
-    if (!newPassword || newPassword.length < 6) {
-        return res.status(400).json({ success: false, error: 'Password must be at least 6 characters long' });
+    if (req.user.isMasquerading) {
+      return res.status(403).json({ success: false, error: 'Cannot change password while masquerading as another user.' });
+    }
+    const { newPassword } = req.body || {};
+    if (!newPassword || typeof newPassword !== 'string' || newPassword.length < 8) {
+        return res.status(400).json({ success: false, error: 'Password must be at least 8 characters long' });
     }
 
     const uid = req.user.uid;
@@ -7029,13 +7833,23 @@ app.post('/api/admin/update-user', express.json(), async (req, res) => {
       return res.status(403).json({ success: false, error: 'Unauthorized: Admin access required.' });
     }
     
-    const { id, email, updates } = req.body;
-    if ((!id && !email) || !updates) return res.status(400).json({ success: false, error: 'ID or Email and updates required' });
-    
+    const { id, email, updates } = req.body || {};
+    if ((!id && !email) || !updates || typeof updates !== 'object') {
+      return res.status(400).json({ success: false, error: 'ID or Email and updates required' });
+    }
+
+    const isRequesterSuperAdmin = req.user.role === 'super-admin' || (req.user.email || '').toLowerCase() === 'lezanne@carteblanche.co.za';
+
+    // Prevent non-super-admins from escalating to super-admin
+    if (updates.role === 'super-admin' && !isRequesterSuperAdmin) {
+      return res.status(403).json({ success: false, error: 'Unauthorized: Only Super Admin can assign the super-admin role.' });
+    }
+
     // Auto-encrypt PII if provided in updates
-    if (updates.name) updates.name = encrypt(updates.name);
-    if (updates.surname) updates.surname = encrypt(updates.surname);
-    if (updates.email) updates.email = encrypt(updates.email.toLowerCase().trim());
+    const safeUpdates = { ...updates };
+    if (safeUpdates.name) safeUpdates.name = encrypt(safeUpdates.name);
+    if (safeUpdates.surname) safeUpdates.surname = encrypt(safeUpdates.surname);
+    if (safeUpdates.email) safeUpdates.email = encrypt(safeUpdates.email.toLowerCase().trim());
     
     let docRef;
     if (id) {
@@ -7044,17 +7858,50 @@ app.post('/api/admin/update-user', express.json(), async (req, res) => {
        docRef = admin.firestore().collection('users').doc(email.toLowerCase().trim());
     }
 
+    let resolvedEmail = email ? email.toLowerCase().trim() : '';
     const doc = await docRef.get();
     if (doc.exists) {
-        // Protect Super Admin
         const data = doc.data();
-        const userEmail = decrypt(data.email) || data.email || doc.id;
-        if (userEmail === 'lezanne@carteblanche.co.za' && updates.isEnabled === false) {
+        const userEmail = String(decrypt(data.email) || data.email || doc.id).toLowerCase().trim();
+        resolvedEmail = userEmail;
+        if (data.role === 'super-admin' && !isRequesterSuperAdmin) {
+           return res.status(403).json({ success: false, error: 'Unauthorized: Only Super Admin can modify a Super Admin account.' });
+        }
+        if (userEmail === 'lezanne@carteblanche.co.za' && safeUpdates.isEnabled === false) {
            return res.status(400).json({ success: false, error: 'Cannot disable the primary Super Admin account.' });
         }
     }
 
-    await docRef.update(updates);
+    await docRef.update(safeUpdates);
+
+    // Sync Firebase Auth disabled state & revoke active tokens when disabling/enabling a user
+    if (typeof safeUpdates.isEnabled === 'boolean') {
+      try {
+        let authUid = null;
+        if (id && !id.includes('@')) {
+          try {
+            const u = await admin.auth().getUser(id);
+            authUid = u.uid;
+          } catch (_) {}
+        }
+        if (!authUid && resolvedEmail && resolvedEmail.includes('@')) {
+          try {
+            const u = await admin.auth().getUserByEmail(resolvedEmail);
+            authUid = u.uid;
+          } catch (_) {}
+        }
+        if (authUid) {
+          await admin.auth().updateUser(authUid, { disabled: !safeUpdates.isEnabled });
+          if (safeUpdates.isEnabled === false) {
+            await admin.auth().revokeRefreshTokens(authUid);
+          }
+          console.log(`[USER_MGMT] Synced Firebase Auth disabled=${!safeUpdates.isEnabled} for UID ${authUid}`);
+        }
+      } catch (authSyncErr) {
+        console.warn('[USER_MGMT] Could not sync Firebase Auth disabled state:', authSyncErr.message);
+      }
+    }
+
     res.json({ success: true, message: 'User updated successfully.' });
   } catch (error) {
     console.error('[USER_MGMT] Update user failed:', error);
@@ -7460,18 +8307,27 @@ app.use((err, req, res, next) => {
 // Mailgun will POST here whenever an email arrives at your routing address.
 // -----------------------------------------------------------------------
 const mailgunApp = express();
-mailgunApp.use(cors({ origin: true }));
+mailgunApp.disable('x-powered-by');
+mailgunApp.use(cors(corsOptions));
 
 /**
- * Verifies the Mailgun webhook signature to prevent spoofing.
+ * Verifies the Mailgun webhook signature using constant-time comparison to prevent spoofing.
  * https://documentation.mailgun.com/en/latest/user_manual.html#securing-webhooks
  */
 function verifyMailgunSignature(signingKey, timestamp, token, signature) {
+  if (!signingKey || !timestamp || !token || !signature) return false;
+  const tsNum = Number(timestamp);
+  if (!Number.isFinite(tsNum) || Math.abs(Math.floor(Date.now() / 1000) - tsNum) > 900) {
+    return false; // Reject stale or replayed timestamps (> 15 min)
+  }
   const encodedToken = crypto
     .createHmac('sha256', signingKey)
-    .update(timestamp.concat(token))
+    .update(String(timestamp) + String(token))
     .digest('hex');
-  return encodedToken === signature;
+  const computedBuf = Buffer.from(encodedToken, 'utf8');
+  const providedBuf = Buffer.from(String(signature), 'utf8');
+  if (computedBuf.length !== providedBuf.length) return false;
+  return crypto.timingSafeEqual(computedBuf, providedBuf);
 }
 
 /**
@@ -7514,28 +8370,16 @@ mailgunApp.post('/mailgun-inbound', async (req, res) => {
     // 1. Parse the multipart form-data Mailgun sends
     const { fields, files } = await parseMultipart(req);
 
-    // 2. Verify Mailgun signature (skip in dev if key not configured)
+    // 2. Verify Mailgun signature (fail closed if key not configured)
     const signingKey = process.env.MAILGUN_SIGNING_KEY;
-    if (signingKey) {
-      const { timestamp, token, signature } = fields;
-      console.log('[MAILGUN] Webhook signature inputs:', {
-        timestamp,
-        token,
-        signature,
-        signingKeyLength: signingKey ? signingKey.length : 0
-      });
-      const computed = crypto
-        .createHmac('sha256', signingKey)
-        .update((timestamp || '') + (token || ''))
-        .digest('hex');
-      console.log('[MAILGUN] Computed vs Received:', { computed, signature });
-      const isValid = computed === signature;
-      if (!isValid) {
-        console.warn('[MAILGUN] Signature verification failed — rejecting request.');
-        return res.status(403).json({ error: 'Invalid signature' });
-      }
-    } else {
-      console.warn('[MAILGUN] MAILGUN_SIGNING_KEY not set — skipping signature check.');
+    if (!signingKey) {
+      console.error('[MAILGUN] MAILGUN_SIGNING_KEY is not configured — rejecting webhook request.');
+      return res.status(503).json({ error: 'Webhook verification not configured' });
+    }
+    const { timestamp, token, signature } = fields;
+    if (!verifyMailgunSignature(signingKey, timestamp, token, signature)) {
+      console.warn('[MAILGUN] Signature verification failed — rejecting request.');
+      return res.status(403).json({ error: 'Invalid signature' });
     }
 
     // 3. Extract email fields from Mailgun payload
@@ -7658,7 +8502,11 @@ exports.verifyTurnstileToken = functions.https.onCall(async (data, context) => {
         throw new functions.https.HttpsError('invalid-argument', 'The function must be called with a Turnstile token.');
     }
 
-    const secretKey = "0x4AAAAAADPVskOJMbVu5dDA-5BVxphwp90";
+    const secretKey = process.env.TURNSTILE_SECRET_KEY;
+    if (!secretKey) {
+        console.error('[AppCheck] TURNSTILE_SECRET_KEY is not configured in environment.');
+        throw new functions.https.HttpsError('failed-precondition', 'Turnstile verification is not configured.');
+    }
 
     try {
         // 1. Verify with Cloudflare

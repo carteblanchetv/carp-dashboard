@@ -311,6 +311,12 @@
                 <span class="hub-search-icon">🔍</span>
                 <input type="text" id="formSearchInput" class="hub-search-input" placeholder="Search forms by name, role, or type (e.g. participant, minor, music)...">
             </div>
+
+            <div style="margin-top: -1.25rem; margin-bottom: 1.5rem; display: flex; justify-content: center;">
+                <button type="button" id="hubImportSignedPdfBtn" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.72rem 1.35rem; font-size: 0.9rem; font-weight: 700; background: var(--primary); color: #ffffff; border: none; border-radius: var(--radius-md); cursor: pointer; box-shadow: var(--shadow-sm); transition: all 0.2s;">
+                    <span>📥</span> Import Already-Signed PDF(s) to a Story
+                </button>
+            </div>
         </header>
 
         <!-- SECTION: LEGAL & RELEASE FORMS -->
@@ -498,9 +504,11 @@
     <!-- Quick filter and Share script -->
     <script type="module">
         import { openShareModal } from './js/share_helper.js?v=5.1.3';
+        import { openImportSignedPdfModal } from './js/import_signed_pdf.js?v=5.5.3';
 
         // Story context preservation
         const params = new URLSearchParams(window.location.search);
+        const proposalId = params.get('proposalId') || '';
         const storyTitle = params.get('story') || '';
         const commNum = params.get('comm') || '';
 
@@ -518,12 +526,24 @@
                 const href = a.getAttribute('href');
                 if (href && !href.startsWith('http')) {
                     const u = new URL(href, window.location.origin);
+                    if (proposalId) u.searchParams.set('proposalId', proposalId);
                     if (storyTitle) u.searchParams.set('story', storyTitle);
                     if (commNum) u.searchParams.set('comm', commNum);
                     a.setAttribute('href', u.pathname + u.search);
                 }
             });
         }
+
+        // Bind Import Signed PDF button
+        document.getElementById('hubImportSignedPdfBtn')?.addEventListener('click', () => {
+            openImportSignedPdfModal({
+                proposalId,
+                commNum,
+                storyTitle,
+                defaultFormType: 'participant_release',
+                lockStory: false
+            });
+        });
 
         // Bind share buttons
         document.querySelectorAll('.btn-share-form').forEach(btn => {

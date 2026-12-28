@@ -3412,6 +3412,34 @@ body.is-masquerading .global-top-nav {
     min-width: 180px !important;
 }
 
+@media (min-width: 769px) {
+    #paid-section .data-table th.col-tx-date,
+    #paid-section .data-table td.col-tx-date {
+        min-width: 160px !important;
+        white-space: nowrap;
+    }
+
+    #paid-section .data-table th.col-season-ep,
+    #paid-section .data-table td.col-season-ep {
+        width: 110px !important;
+        min-width: 105px !important;
+        white-space: nowrap;
+        text-align: center;
+    }
+}
+
+.season-ep-code {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+    color: var(--text-main);
+}
+
+.season-ep-code.is-repeat {
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
 .cs-section-header {
     background: rgba(0, 143, 190, 0.05);
     border-left: 4px solid var(--primary);

@@ -5,6 +5,8 @@
 # Node
 node_modules/
 functions/node_modules/
+backend/node_modules/
+scraper/node_modules/
 
 # Secrets & sensitive data
 users.json
@@ -12,7 +14,6 @@ users_credentials.json
 *.xlsx
 serviceAccountKey.json
 functions/serviceAccountKey.json
-
 
 # Deploy logs
 deploy_log*.txt
@@ -29,6 +30,11 @@ scratch/
 
 # Environment configurations
 .env
+**/.env
+*.env
+.env.*
 functions/.env
+backend/.env
+!functions/.env.example
 
 firebase-debug.log

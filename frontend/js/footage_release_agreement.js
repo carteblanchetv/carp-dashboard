@@ -13,7 +13,7 @@ import {
     embedSignatureSafe,
     normalizeDateForInput,
     getActiveProducerEmail
-} from './form_submission_helper.js?v=5.4.3';
+} from './form_submission_helper.js?v=5.5.0';
 import { openShareModal, downloadAndSharePDF } from './share_helper.js?v=5.4.3';
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -135,6 +135,14 @@ document.addEventListener('DOMContentLoaded', () => {
                     const nEl = document.getElementById('ownerName');
                     if (sEl && !sEl.value) sEl.value = ownerVal;
                     if (nEl && !nEl.value) nEl.value = ownerVal;
+                }
+                const savedOwnerPhone = loadedSubmission.ownerPhone || loadedSubmission.phone || parsedMeta.ownerPhone || '';
+                if (savedOwnerPhone && document.getElementById('ownerPhone') && !document.getElementById('ownerPhone').value) {
+                    document.getElementById('ownerPhone').value = savedOwnerPhone;
+                }
+                const savedOwnerEmail = loadedSubmission.ownerEmail || loadedSubmission.email || parsedMeta.ownerEmail || '';
+                if (savedOwnerEmail && document.getElementById('ownerEmail') && !document.getElementById('ownerEmail').value) {
+                    document.getElementById('ownerEmail').value = savedOwnerEmail;
                 }
                 const emailEl = document.getElementById('submitterEmail');
                 if (emailEl && !emailEl.value) {
@@ -267,6 +275,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const producer = document.getElementById('producerName')?.value.trim() || '';
         const ownerSignatory = document.getElementById('ownerSignatory')?.value.trim() || '';
         const ownerEntity = document.getElementById('ownerEntity')?.value.trim() || '';
+        const ownerPhone = document.getElementById('ownerPhone')?.value.trim() || '';
+        const ownerEmail = document.getElementById('ownerEmail')?.value.trim() || '';
         const footageDesc = document.getElementById('footageDescription')?.value.trim() || '';
         const broadcastDate = document.getElementById('broadcastDate')?.value || '';
         const submitterEmail = getActiveProducerEmail(document.getElementById('submitterEmail')?.value.trim() || loadedSubmission?.producerEmail);
@@ -309,12 +319,18 @@ document.addEventListener('DOMContentLoaded', () => {
             formData.append('contributorName', ownerSignatory || ownerEntity || 'Footage Licensor');
             formData.append('ownerSignatory', ownerSignatory);
             formData.append('ownerEntity', ownerEntity);
+            formData.append('ownerPhone', ownerPhone);
+            formData.append('phone', ownerPhone);
+            formData.append('ownerEmail', ownerEmail);
+            formData.append('email', ownerEmail);
             formData.append('footageDescription', footageDesc);
             formData.append('broadcastDate', broadcastDate);
             formData.append('dateVal', broadcastDate);
             formData.append('metadata', JSON.stringify({
                 ownerEntity,
                 ownerSignatory,
+                ownerPhone,
+                ownerEmail,
                 footageDescription: footageDesc,
                 broadcastDate
             }));
@@ -518,6 +534,10 @@ document.addEventListener('DOMContentLoaded', () => {
             formData.append('signatoryName', `${metadata.ownerSignatory} (${metadata.ownerEntity})`);
             formData.append('contributorName', metadata.ownerSignatory || metadata.ownerEntity);
             formData.append('ownerSignatory', metadata.ownerSignatory);
+            formData.append('ownerPhone', metadata.ownerPhone);
+            formData.append('phone', metadata.ownerPhone);
+            formData.append('ownerEmail', metadata.ownerEmail);
+            formData.append('email', metadata.ownerEmail);
             formData.append('submitterEmail', metadata.submitterEmail);
             formData.append('broadcastDated', metadata.broadcastDate);
             formData.append('broadcastDate', metadata.broadcastDate);
@@ -531,6 +551,8 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             formData.append('metadata', JSON.stringify({
                 ownerEntity: metadata.ownerEntity,
+                ownerPhone: metadata.ownerPhone,
+                ownerEmail: metadata.ownerEmail,
                 footageDescription: metadata.footageDesc,
                 broadcastDate: metadata.broadcastDate,
                 producerDate: metadata.producerDate,
@@ -586,6 +608,8 @@ async function buildCompletedPDF(producerPad, ownerPad) {
     const ownerSignatory = document.getElementById('ownerSignatory')?.value.trim() || '';
     const ownerName = document.getElementById('ownerName')?.value.trim() || ownerSignatory;
     const ownerEntity = document.getElementById('ownerEntity')?.value.trim() || 'Individual';
+    const ownerPhone = document.getElementById('ownerPhone')?.value.trim() || '';
+    const ownerEmail = document.getElementById('ownerEmail')?.value.trim() || '';
     const footageDesc = document.getElementById('footageDescription')?.value.trim() || '';
     const storyTitle = document.getElementById('storyTitle')?.value.trim() || '';
     const commNum = document.getElementById('commissionNumber')?.value.trim() || '';
@@ -661,6 +685,8 @@ async function buildCompletedPDF(producerPad, ownerPad) {
         metadata: {
             ownerSignatory,
             ownerEntity,
+            ownerPhone,
+            ownerEmail,
             footageDesc,
             storyTitle,
             commNum,
