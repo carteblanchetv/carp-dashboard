@@ -435,3 +435,41 @@
 [2026-12-28 19:20:43] 
 [2026-12-28 19:20:43] Microsoft Graph email import cycle completed successfully.
 [2026-12-28 19:20:43] Changes detected. Syncing...
+[2026-12-28 19:20:43] [main 79b7584] auto-sync: 2026-12-28 19:21
+[2026-12-28 19:20:43]  1 file changed, 42 insertions(+), 108 deletions(-)
+[2026-12-28 19:20:43] To https://github.com/carteblanchetv/carp-dashboard.git
+[2026-12-28 19:20:43]    69e62b2..79b7584  main -> main
+[2026-12-28 19:20:43] Sync complete.
+[2026-12-28 19:50:43] Running Microsoft Graph Email Importer...
+[2026-12-28 19:50:43] Starting Graph API Email Importer... Mode: LIVE
+[2026-12-28 19:50:43] Fetching messages from Microsoft Graph...
+[2026-12-28 19:50:43] Found 26 email(s) since 1 May 2026 to check.
+[2026-12-28 19:50:43] Skipping duplicate: "Fwd: Victim of Criminal Justice System, Home Affairs, SARS and incriminating threats" from Dr Gerald Matiko <drgmatiko@gmail.com> (received: 2026-12-25T19:47:53Z)
+[2026-12-28 19:50:43] Skipping duplicate: "Not my story but I think worth having a look into this vet." from Anchia De Beer <anchia.de.beer78@gmail.com> (received: 2026-12-26T09:44:46Z)
+[2026-12-28 19:50:43] Skipping backend spam/quarantine email: "Quarantine Message Notification" from e-Purifier Support <Postmaster@e-Purifier.com>
+[2026-12-28 19:50:43] Skipping duplicate: "wentworth hospital neglect" from Catherine Doherty-Bigara <cathybigara776@gmail.com> (received: 2026-12-26T11:15:14Z)
+[2026-12-28 19:50:43] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-26T13:44:21Z)
+[2026-12-28 19:50:43] Skipping backend spam/quarantine email: "Quarantine Message Notification" from e-Purifier Support <Postmaster@e-Purifier.com>
+[2026-12-28 19:50:43] Skipping duplicate: "My story" from Bianca Slambert <slamby1702@gmail.com> (received: 2026-12-26T15:20:30Z)
+[2026-12-28 19:50:43] Skipping duplicate: "RE: takealot.com Re: Phone call from: Caller 0847700646" from morne.davel@urbanzest.co.za <morne.davel@urbanzest.co.za> (received: 2026-12-27T10:33:45Z)
+[2026-12-28 19:50:43] Skipping duplicate: "takealot.com Re: Phone call from: Caller 0847700646" from Chelsea.G (Takealot.com) <tal-request-responder_201706301357-zd@takealot.zendesk.com> (received: 2026-12-27T11:13:44Z)
+[2026-12-28 19:50:43] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-27T11:38:12Z)
+[2026-12-28 19:50:43] Skipping duplicate: "RE: takealot.com Re: Phone call from: Caller 0847700646" from morne.davel@urbanzest.co.za <morne.davel@urbanzest.co.za> (received: 2026-12-27T14:05:05Z)
+[2026-12-28 19:50:43] Skipping duplicate: "Re: Automatic reply:" from Marshall Cloete <mcloete404@gmail.com> (received: 2026-12-27T17:24:09Z)
+[2026-12-28 19:50:43] Skipping duplicate: "Govan Whittles: Sustainability of Workers Union." from Oryan Page <khanbattisford62@gmail.com> (received: 2026-12-27T17:24:43Z)
+[2026-12-28 19:50:43] Skipping duplicate: "Solution Proposal GÇô Using AI and Intelligent Automation to Address South AfricaGÇÖs UIF Processing Crisis" from predeshni moodley <predsmoodley@gmail.com> (received: 2026-12-27T17:53:20Z)
+[2026-12-28 19:50:43] Skipping duplicate: "Pretoria East electricity City of Tshwane" from marazelledip@gmail.com <marazelledip@gmail.com> (received: 2026-12-27T19:05:05Z)
+[2026-12-28 19:50:43] Skipping backend spam/quarantine email: "Quarantine Message Notification" from e-Purifier Support <Postmaster@e-Purifier.com>
+[2026-12-28 19:50:43] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-28T10:54:43Z)
+[2026-12-28 19:50:43] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-28T10:54:47Z)
+[2026-12-28 19:50:43] Skipping duplicate: "Story on animal welfare" from Soula Foord <soulafoord406@gmail.com> (received: 2026-12-28T12:04:46Z)
+[2026-12-28 19:50:43] Skipping duplicate: "12-MONTH UNEMPLOYMENT / RETRENCHMENT INSURANCE CLAIM GÇô ALL CREDIT FACILITIES GÇô FNB REF 204014871" from Emile Diamond <emile.giha@gmail.com> (received: 2026-12-28T12:05:54Z)
+[2026-12-28 19:50:43] Skipping duplicate: "I LOVE CY Park Festival Rocked Jack Muller Park" from Nadia Hearn <pressrelease@faselis.com> (received: 2026-12-28T12:47:08Z)
+[2026-12-28 19:50:43] Skipping duplicate: "RE: Article: Don't Google Your Way to a Diagnosis" from Nadia Hearn <pressrelease@faselis.com> (received: 2026-12-28T12:49:05Z)
+[2026-12-28 19:50:43] Skipping duplicate: "RE:  Fairer Side of Festive Shopping: 5 Ways to Make Your Every Purchase Count" from Nadia Hearn <pressrelease@faselis.com> (received: 2026-12-28T12:55:19Z)
+[2026-12-28 19:50:43] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-28T14:56:29Z)
+[2026-12-28 19:50:43] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-28T15:16:39Z)
+[2026-12-28 19:50:43] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-28T17:00:00Z)
+[2026-12-28 19:50:43] 
+[2026-12-28 19:50:43] Microsoft Graph email import cycle completed successfully.
+[2026-12-28 19:50:43] Changes detected. Syncing...
