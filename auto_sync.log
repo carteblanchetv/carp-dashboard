@@ -489,3 +489,976 @@
 [2026-12-29 21:20:43] 
 [2026-12-29 21:20:43] Microsoft Graph email import cycle completed successfully.
 [2026-12-29 21:20:43] Changes detected. Syncing...
+[2026-12-29 21:20:43] [main e298de0] auto-sync: 2026-12-29 21:21
+[2026-12-29 21:20:43]  1 file changed, 46 insertions(+)
+[2026-12-29 21:20:43] To https://github.com/carteblanchetv/carp-dashboard.git
+[2026-12-29 21:20:43]    65b7f67..e298de0  main -> main
+[2026-12-29 21:20:43] Sync complete.
+[2026-12-29 21:50:44] Running Microsoft Graph Email Importer...
+[2026-12-29 21:50:44] Starting Graph API Email Importer... Mode: LIVE
+[2026-12-29 21:50:44] Fetching messages from Microsoft Graph...
+[2026-12-29 21:50:44] Found 41 email(s) since 1 May 2026 to check.
+[2026-12-29 21:50:44] Skipping duplicate: "RE: takealot.com Re: Phone call from: Caller 0847700646" from morne.davel@urbanzest.co.za <morne.davel@urbanzest.co.za> (received: 2026-12-27T10:33:45Z)
+[2026-12-29 21:50:44] Skipping duplicate: "takealot.com Re: Phone call from: Caller 0847700646" from Chelsea.G (Takealot.com) <tal-request-responder_201706301357-zd@takealot.zendesk.com> (received: 2026-12-27T11:13:44Z)
+[2026-12-29 21:50:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-27T11:38:12Z)
+[2026-12-29 21:50:44] Skipping duplicate: "RE: takealot.com Re: Phone call from: Caller 0847700646" from morne.davel@urbanzest.co.za <morne.davel@urbanzest.co.za> (received: 2026-12-27T14:05:05Z)
+[2026-12-29 21:50:44] Skipping duplicate: "Re: Automatic reply:" from Marshall Cloete <mcloete404@gmail.com> (received: 2026-12-27T17:24:09Z)
+[2026-12-29 21:50:44] Skipping duplicate: "Govan Whittles: Sustainability of Workers Union." from Oryan Page <khanbattisford62@gmail.com> (received: 2026-12-27T17:24:43Z)
+[2026-12-29 21:50:44] Skipping duplicate: "Solution Proposal GÇô Using AI and Intelligent Automation to Address South AfricaGÇÖs UIF Processing Crisis" from predeshni moodley <predsmoodley@gmail.com> (received: 2026-12-27T17:53:20Z)
+[2026-12-29 21:50:44] Skipping duplicate: "Pretoria East electricity City of Tshwane" from marazelledip@gmail.com <marazelledip@gmail.com> (received: 2026-12-27T19:05:05Z)
+[2026-12-29 21:50:44] Skipping backend spam/quarantine email: "Quarantine Message Notification" from e-Purifier Support <Postmaster@e-Purifier.com>
+[2026-12-29 21:50:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-28T10:54:43Z)
+[2026-12-29 21:50:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-28T10:54:47Z)
+[2026-12-29 21:50:44] Skipping duplicate: "Story on animal welfare" from Soula Foord <soulafoord406@gmail.com> (received: 2026-12-28T12:04:46Z)
+[2026-12-29 21:50:44] Skipping duplicate: "12-MONTH UNEMPLOYMENT / RETRENCHMENT INSURANCE CLAIM GÇô ALL CREDIT FACILITIES GÇô FNB REF 204014871" from Emile Diamond <emile.giha@gmail.com> (received: 2026-12-28T12:05:54Z)
+[2026-12-29 21:50:44] Skipping duplicate: "I LOVE CY Park Festival Rocked Jack Muller Park" from Nadia Hearn <pressrelease@faselis.com> (received: 2026-12-28T12:47:08Z)
+[2026-12-29 21:50:44] Skipping duplicate: "RE: Article: Don't Google Your Way to a Diagnosis" from Nadia Hearn <pressrelease@faselis.com> (received: 2026-12-28T12:49:05Z)
+[2026-12-29 21:50:44] Skipping duplicate: "RE:  Fairer Side of Festive Shopping: 5 Ways to Make Your Every Purchase Count" from Nadia Hearn <pressrelease@faselis.com> (received: 2026-12-28T12:55:19Z)
+[2026-12-29 21:50:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-28T14:56:29Z)
+[2026-12-29 21:50:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-28T15:16:39Z)
+[2026-12-29 21:50:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-28T17:00:00Z)
+[2026-12-29 21:50:44] Skipping duplicate: "louwrens: Buraq Security ( according to FB) Cruelty to dogs" from louwrens selzer <louwrensselzer@gmail.com> (received: 2026-12-28T19:02:25Z)
+[2026-12-29 21:50:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-28T19:49:17Z)
+[2026-12-29 21:50:44] Skipping duplicate: "Re: Automatic reply: Urgent assistance needed" from Jean-Marie De beer <jeanmariedebeer569@gmail.com> (received: 2026-12-28T23:01:34Z)
+[2026-12-29 21:50:44] Skipping duplicate: "URGENT FORMAL COMPLAINT GÇô Excessive Water Billing, Failure to Read Meter and Ongoing Water Supply Interruptions" from Rika Bekker <bekkerrika1@gmail.com> (received: 2026-12-29T05:36:11Z)
+[2026-12-29 21:50:44] Skipping duplicate: "Re: FW: FW: FW: Complaint :Benoni Cas 328/08/2026-poor service from investigating officer-Sgt Zungu" from Kreban Govender <govenderkreban@gmail.com> (received: 2026-12-29T06:01:10Z)
+[2026-12-29 21:50:44] Skipping duplicate: "14 Percheron greenhills" from Rika Bekker <bekkerrika1@gmail.com> (received: 2026-12-29T07:23:48Z)
+[2026-12-29 21:50:44] Skipping backend spam/quarantine email: "Quarantine Message Notification" from e-Purifier Support <Postmaster@e-Purifier.com>
+[2026-12-29 21:50:44] Skipping duplicate: "Milk + Cookies and Cultish Drop New Merch Collab Today" from Nash Chikazunga <nash@arxna.com> (received: 2026-12-29T11:50:18Z)
+[2026-12-29 21:50:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-29T13:08:01Z)
+[2026-12-29 21:50:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-29T13:22:43Z)
+[2026-12-29 21:50:44] Skipping backend spam/quarantine email: "Quarantine Message Notification" from e-Purifier Support <Postmaster@e-Purifier.com>
+[2026-12-29 21:50:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-29T14:06:04Z)
+[2026-12-29 21:50:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-29T14:07:00Z)
+[2026-12-29 21:50:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-29T17:06:01Z)
+[2026-12-29 21:50:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-29T18:30:49Z)
+[2026-12-29 21:50:44] 
+[2026-12-29 21:50:44] Processing: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com>
+[2026-12-29 21:50:44] Identified formType: dstv_tipoff
+[2026-12-29 21:50:44] Saved submission successfully to Firestore: submissions/7Wp9RNYEtcP2OVbnl0Sz
+[2026-12-29 21:50:44] Marked email as read on Microsoft Graph.
+[2026-12-29 21:50:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-29T19:21:34Z)
+[2026-12-29 21:50:44] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-29T19:21:35Z)
+[2026-12-29 21:50:44] 
+[2026-12-29 21:50:44] Processing: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com>
+[2026-12-29 21:50:44] Identified formType: dstv_tipoff
+[2026-12-29 21:50:44] Saved submission successfully to Firestore: submissions/cZhda2A7nBtQWSJGVKUq
+[2026-12-29 21:50:44] Marked email as read on Microsoft Graph.
+[2026-12-29 21:50:44] 
+[2026-12-29 21:50:44] Processing: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com>
+[2026-12-29 21:50:44] Identified formType: dstv_tipoff
+[2026-12-29 21:50:44] Saved submission successfully to Firestore: submissions/1LJthxYFeFaB6dcYfO6g
+[2026-12-29 21:50:44] Marked email as read on Microsoft Graph.
+[2026-12-29 21:50:44] 
+[2026-12-29 21:50:44] Processing: "Request for Assistance GÇô Saintly Enterprise" from Christiano Arizan <christianoarizan@gmail.com>
+[2026-12-29 21:50:44] Identified formType: email_submission
+[2026-12-29 21:50:44] Saved submission successfully to Firestore: submissions/DK3wwAtJ1DHThPR5XmKl
+[2026-12-29 21:50:44] Marked email as read on Microsoft Graph.
+[2026-12-29 21:50:44] 
+[2026-12-29 21:50:44] Processing: "Pharmacies in SA not linked open door to abuse by addicts" from Loretta Alberts <lorettabotha@gmail.com>
+[2026-12-29 21:50:44] Identified formType: email_submission
+[2026-12-29 21:50:44] Failed to process attachment gmail_images20261229_204912.png: GaxiosError: {
+[2026-12-29 21:50:44]   "error": {
+[2026-12-29 21:50:44]     "code": 404,
+[2026-12-29 21:50:44]     "message": "The specified bucket does not exist.",
+[2026-12-29 21:50:44]     "errors": [
+[2026-12-29 21:50:44]       {
+[2026-12-29 21:50:44]         "message": "The specified bucket does not exist.",
+[2026-12-29 21:50:44]         "domain": "global",
+[2026-12-29 21:50:44]         "reason": "notFound"
+[2026-12-29 21:50:44]       }
+[2026-12-29 21:50:44]     ]
+[2026-12-29 21:50:44]   }
+[2026-12-29 21:50:44] }
+[2026-12-29 21:50:44] System.Management.Automation.RemoteException
+[2026-12-29 21:50:44]     at Gaxios._request (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\gaxios\build\src\gaxios.js:142:23)
+[2026-12-29 21:50:44]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[2026-12-29 21:50:44]     at async JWT.requestAsync (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\@google-cloud\storage\node_modules\google-auth-library\build\src\auth\oauth2client.js:429:18)
+[2026-12-29 21:50:44]     at async Upload.makeRequest (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\@google-cloud\storage\build\cjs\src\resumable-upload.js:824:21)
+[2026-12-29 21:50:44]     at async uri.retries (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\@google-cloud\storage\build\cjs\src\resumable-upload.js:461:29)
+[2026-12-29 21:50:44]     at async Upload.createURIAsync (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\@google-cloud\storage\build\cjs\src\resumable-upload.js:458:21) {
+[2026-12-29 21:50:44]   config: {
+[2026-12-29 21:50:44]     method: 'POST',
+[2026-12-29 21:50:44]     url: 'https://storage.googleapis.com/upload/storage/v1/b/cb-deliverables.appspot.com/o?name=submissions%2Femail_submission%2F1798573887939_gmail_images20261229_204912.png&uploadType=resumable',
+[2026-12-29 21:50:44]     params: {
+[2026-12-29 21:50:44]       name: 'submissions/email_submission/1798573887939_gmail_images20261229_204912.png',
+[2026-12-29 21:50:44]       uploadType: 'resumable'
+[2026-12-29 21:50:44]     },
+[2026-12-29 21:50:44]     data: {},
+[2026-12-29 21:50:44]     headers: {
+[2026-12-29 21:50:44]       'User-Agent': 'gcloud-node-storage/7.22.0 google-api-nodejs-client/9.15.1',
+[2026-12-29 21:50:44]       'x-goog-api-client': 'gl-node/24.14.1 gccl/7.22.0-CJS gccl-invocation-id/b01e5240-e292-450a-a2f0-c52bb0c149c5',
+[2026-12-29 21:50:44]       'X-Upload-Content-Type': 'image/png',
+[2026-12-29 21:50:44]       Authorization: '<<REDACTED> - See `errorRedactor` option in `gaxios` for configuration>.',
+[2026-12-29 21:50:44]       'Content-Type': 'application/json'
+[2026-12-29 21:50:44]     },
+[2026-12-29 21:50:44]     validateStatus: [Function (anonymous)],
+[2026-12-29 21:50:44]     paramsSerializer: [Function: paramsSerializer],
+[2026-12-29 21:50:44]     body: '{}',
+[2026-12-29 21:50:44]     responseType: 'unknown',
+[2026-12-29 21:50:44]     errorRedactor: [Function: defaultErrorRedactor]
+[2026-12-29 21:50:44]   },
+[2026-12-29 21:50:44]   response: {
+[2026-12-29 21:50:44]     config: {
+[2026-12-29 21:50:44]       method: 'POST',
+[2026-12-29 21:50:44]       url: 'https://storage.googleapis.com/upload/storage/v1/b/cb-deliverables.appspot.com/o?name=submissions%2Femail_submission%2F1798573887939_gmail_images20261229_204912.png&uploadType=resumable',
+[2026-12-29 21:50:44]       params: [Object],
+[2026-12-29 21:50:44]       data: {},
+[2026-12-29 21:50:44]       headers: [Object],
+[2026-12-29 21:50:44]       validateStatus: [Function (anonymous)],
+[2026-12-29 21:50:44]       paramsSerializer: [Function: paramsSerializer],
+[2026-12-29 21:50:44]       body: '{}',
+[2026-12-29 21:50:44]       responseType: 'unknown',
+[2026-12-29 21:50:44]       errorRedactor: [Function: defaultErrorRedactor]
+[2026-12-29 21:50:44]     },
+[2026-12-29 21:50:44]     data: '{\n' +
+[2026-12-29 21:50:44]       '  "error": {\n' +
+[2026-12-29 21:50:44]       '    "code": 404,\n' +
+[2026-12-29 21:50:44]       '    "message": "The specified bucket does not exist.",\n' +
+[2026-12-29 21:50:44]       '    "errors": [\n' +
+[2026-12-29 21:50:44]       '      {\n' +
+[2026-12-29 21:50:44]       '        "message": "The specified bucket does not exist.",\n' +
+[2026-12-29 21:50:44]       '        "domain": "global",\n' +
+[2026-12-29 21:50:44]       '        "reason": "notFound"\n' +
+[2026-12-29 21:50:44]       '      }\n' +
+[2026-12-29 21:50:44]       '    ]\n' +
+[2026-12-29 21:50:44]       '  }\n' +
+[2026-12-29 21:50:44]       '}\n',
+[2026-12-29 21:50:44]     headers: {
+[2026-12-29 21:50:44]       'alt-svc': 'h3=":443"; ma=2592000,h3-29=":443"; ma=2592000',
+[2026-12-29 21:50:44]       'cache-control': 'no-cache, no-store, max-age=0, must-revalidate',
+[2026-12-29 21:50:44]       'content-length': '247',
+[2026-12-29 21:50:44]       'content-type': 'text/html; charset=UTF-8',
+[2026-12-29 21:50:44]       date: 'Tue, 29 Dec 2026 19:51:28 GMT',
+[2026-12-29 21:50:44]       expires: 'Mon, 01 Jan 1990 00:00:00 GMT',
+[2026-12-29 21:50:44]       pragma: 'no-cache',
+[2026-12-29 21:50:44]       server: 'UploadServer',
+[2026-12-29 21:50:44]       vary: 'Origin, X-Origin',
+[2026-12-29 21:50:44]       'x-goog-gcs-base-ts': '1a2c35b92c2',
+[2026-12-29 21:50:44]       'x-guploader-uploadid': 'AEM5jnFCgZN-cauS2ufu6qxeAOGNqOwh6b4-VowuRNVZ6s-_lkTpXmFsJ6OdFrpG3HqBKunXlOVeX_CjkKy-v7oaVBiiGdMRCcyRG3df84dDtw'
+[2026-12-29 21:50:44]     },
+[2026-12-29 21:50:44]     status: 404,
+[2026-12-29 21:50:44]     statusText: 'Not Found',
+[2026-12-29 21:50:44]     request: {
+[2026-12-29 21:50:44]       responseURL: 'https://storage.googleapis.com/upload/storage/v1/b/cb-deliverables.appspot.com/o?name=submissions%2Femail_submission%2F1798573887939_gmail_images20261229_204912.png&uploadType=resumable'
+[2026-12-29 21:50:44]     }
+[2026-12-29 21:50:44]   },
+[2026-12-29 21:50:44]   error: undefined,
+[2026-12-29 21:50:44]   status: 404,
+[2026-12-29 21:50:44]   Symbol(gaxios-gaxios-error): '6.7.1'
+[2026-12-29 21:50:44] }
+[2026-12-29 21:50:44] Failed to process attachment gmail_images20261229_204927.png: GaxiosError: {
+[2026-12-29 21:50:44]   "error": {
+[2026-12-29 21:50:44]     "code": 404,
+[2026-12-29 21:50:44]     "message": "The specified bucket does not exist.",
+[2026-12-29 21:50:44]     "errors": [
+[2026-12-29 21:50:44]       {
+[2026-12-29 21:50:44]         "message": "The specified bucket does not exist.",
+[2026-12-29 21:50:44]         "domain": "global",
+[2026-12-29 21:50:44]         "reason": "notFound"
+[2026-12-29 21:50:44]       }
+[2026-12-29 21:50:44]     ]
+[2026-12-29 21:50:44]   }
+[2026-12-29 21:50:44] }
+[2026-12-29 21:50:44] System.Management.Automation.RemoteException
+[2026-12-29 21:50:44]     at Gaxios._request (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\gaxios\build\src\gaxios.js:142:23)
+[2026-12-29 21:50:44]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[2026-12-29 21:50:44]     at async JWT.requestAsync (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\@google-cloud\storage\node_modules\google-auth-library\build\src\auth\oauth2client.js:429:18)
+[2026-12-29 21:50:44]     at async Upload.makeRequest (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\@google-cloud\storage\build\cjs\src\resumable-upload.js:824:21)
+[2026-12-29 21:50:44]     at async uri.retries (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\@google-cloud\storage\build\cjs\src\resumable-upload.js:461:29)
+[2026-12-29 21:50:44]     at async Upload.createURIAsync (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\@google-cloud\storage\build\cjs\src\resumable-upload.js:458:21) {
+[2026-12-29 21:50:44]   config: {
+[2026-12-29 21:50:44]     method: 'POST',
+[2026-12-29 21:50:44]     url: 'https://storage.googleapis.com/upload/storage/v1/b/cb-deliverables.appspot.com/o?name=submissions%2Femail_submission%2F1798573889306_gmail_images20261229_204927.png&uploadType=resumable',
+[2026-12-29 21:50:44]     params: {
+[2026-12-29 21:50:44]       name: 'submissions/email_submission/1798573889306_gmail_images20261229_204927.png',
+[2026-12-29 21:50:44]       uploadType: 'resumable'
+[2026-12-29 21:50:44]     },
+[2026-12-29 21:50:44]     data: {},
+[2026-12-29 21:50:44]     headers: {
+[2026-12-29 21:50:44]       'User-Agent': 'gcloud-node-storage/7.22.0 google-api-nodejs-client/9.15.1',
+[2026-12-29 21:50:44]       'x-goog-api-client': 'gl-node/24.14.1 gccl/7.22.0-CJS gccl-invocation-id/30a75ff2-e240-45a0-a6c3-8d3a2b9f22ba',
+[2026-12-29 21:50:44]       'X-Upload-Content-Type': 'image/png',
+[2026-12-29 21:50:44]       Authorization: '<<REDACTED> - See `errorRedactor` option in `gaxios` for configuration>.',
+[2026-12-29 21:50:44]       'Content-Type': 'application/json'
+[2026-12-29 21:50:44]     },
+[2026-12-29 21:50:44]     validateStatus: [Function (anonymous)],
+[2026-12-29 21:50:44]     paramsSerializer: [Function: paramsSerializer],
+[2026-12-29 21:50:44]     body: '{}',
+[2026-12-29 21:50:44]     responseType: 'unknown',
+[2026-12-29 21:50:44]     errorRedactor: [Function: defaultErrorRedactor]
+[2026-12-29 21:50:44]   },
+[2026-12-29 21:50:44]   response: {
+[2026-12-29 21:50:44]     config: {
+[2026-12-29 21:50:44]       method: 'POST',
+[2026-12-29 21:50:44]       url: 'https://storage.googleapis.com/upload/storage/v1/b/cb-deliverables.appspot.com/o?name=submissions%2Femail_submission%2F1798573889306_gmail_images20261229_204927.png&uploadType=resumable',
+[2026-12-29 21:50:44]       params: [Object],
+[2026-12-29 21:50:44]       data: {},
+[2026-12-29 21:50:44]       headers: [Object],
+[2026-12-29 21:50:44]       validateStatus: [Function (anonymous)],
+[2026-12-29 21:50:44]       paramsSerializer: [Function: paramsSerializer],
+[2026-12-29 21:50:44]       body: '{}',
+[2026-12-29 21:50:44]       responseType: 'unknown',
+[2026-12-29 21:50:44]       errorRedactor: [Function: defaultErrorRedactor]
+[2026-12-29 21:50:44]     },
+[2026-12-29 21:50:44]     data: '{\n' +
+[2026-12-29 21:50:44]       '  "error": {\n' +
+[2026-12-29 21:50:44]       '    "code": 404,\n' +
+[2026-12-29 21:50:44]       '    "message": "The specified bucket does not exist.",\n' +
+[2026-12-29 21:50:44]       '    "errors": [\n' +
+[2026-12-29 21:50:44]       '      {\n' +
+[2026-12-29 21:50:44]       '        "message": "The specified bucket does not exist.",\n' +
+[2026-12-29 21:50:44]       '        "domain": "global",\n' +
+[2026-12-29 21:50:44]       '        "reason": "notFound"\n' +
+[2026-12-29 21:50:44]       '      }\n' +
+[2026-12-29 21:50:44]       '    ]\n' +
+[2026-12-29 21:50:44]       '  }\n' +
+[2026-12-29 21:50:44]       '}\n',
+[2026-12-29 21:50:44]     headers: {
+[2026-12-29 21:50:44]       'alt-svc': 'h3=":443"; ma=2592000,h3-29=":443"; ma=2592000',
+[2026-12-29 21:50:44]       'cache-control': 'no-cache, no-store, max-age=0, must-revalidate',
+[2026-12-29 21:50:44]       'content-length': '247',
+[2026-12-29 21:50:44]       'content-type': 'text/html; charset=UTF-8',
+[2026-12-29 21:50:44]       date: 'Tue, 29 Dec 2026 19:51:28 GMT',
+[2026-12-29 21:50:44]       expires: 'Mon, 01 Jan 1990 00:00:00 GMT',
+[2026-12-29 21:50:44]       pragma: 'no-cache',
+[2026-12-29 21:50:44]       server: 'UploadServer',
+[2026-12-29 21:50:44]       vary: 'Origin, X-Origin',
+[2026-12-29 21:50:44]       'x-goog-gcs-base-ts': '1a2c35b94e5',
+[2026-12-29 21:50:44]       'x-guploader-uploadid': 'AEM5jnETxTJ9agd48DH_JDQUzqI1CJi5x4-tRQvgQEEnEWMJeTmGZJjEA0ZC78_P-W2KZheO8eEo4NmNCtIRrscVtxvLwJJCur60-_UVjujekFo'
+[2026-12-29 21:50:44]     },
+[2026-12-29 21:50:44]     status: 404,
+[2026-12-29 21:50:44]     statusText: 'Not Found',
+[2026-12-29 21:50:44]     request: {
+[2026-12-29 21:50:44]       responseURL: 'https://storage.googleapis.com/upload/storage/v1/b/cb-deliverables.appspot.com/o?name=submissions%2Femail_submission%2F1798573889306_gmail_images20261229_204927.png&uploadType=resumable'
+[2026-12-29 21:50:44]     }
+[2026-12-29 21:50:44]   },
+[2026-12-29 21:50:44]   error: undefined,
+[2026-12-29 21:50:44]   status: 404,
+[2026-12-29 21:50:44]   Symbol(gaxios-gaxios-error): '6.7.1'
+[2026-12-29 21:50:44] }
+[2026-12-29 21:50:44] Failed to process attachment gmail_images20261229_204956.png: GaxiosError: {
+[2026-12-29 21:50:44]   "error": {
+[2026-12-29 21:50:44]     "code": 404,
+[2026-12-29 21:50:44]     "message": "The specified bucket does not exist.",
+[2026-12-29 21:50:44]     "errors": [
+[2026-12-29 21:50:44]       {
+[2026-12-29 21:50:44]         "message": "The specified bucket does not exist.",
+[2026-12-29 21:50:44]         "domain": "global",
+[2026-12-29 21:50:44]         "reason": "notFound"
+[2026-12-29 21:50:44]       }
+[2026-12-29 21:50:44]     ]
+[2026-12-29 21:50:44]   }
+[2026-12-29 21:50:44] }
+[2026-12-29 21:50:44] System.Management.Automation.RemoteException
+[2026-12-29 21:50:44]     at Gaxios._request (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\gaxios\build\src\gaxios.js:142:23)
+[2026-12-29 21:50:44]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[2026-12-29 21:50:44]     at async JWT.requestAsync (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\@google-cloud\storage\node_modules\google-auth-library\build\src\auth\oauth2client.js:429:18)
+[2026-12-29 21:50:44]     at async Upload.makeRequest (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\@google-cloud\storage\build\cjs\src\resumable-upload.js:824:21)
+[2026-12-29 21:50:44]     at async uri.retries (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\@google-cloud\storage\build\cjs\src\resumable-upload.js:461:29)
+[2026-12-29 21:50:44]     at async Upload.createURIAsync (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\@google-cloud\storage\build\cjs\src\resumable-upload.js:458:21) {
+[2026-12-29 21:50:44]   config: {
+[2026-12-29 21:50:44]     method: 'POST',
+[2026-12-29 21:50:44]     url: 'https://storage.googleapis.com/upload/storage/v1/b/cb-deliverables.appspot.com/o?name=submissions%2Femail_submission%2F1798573889847_gmail_images20261229_204956.png&uploadType=resumable',
+[2026-12-29 21:50:44]     params: {
+[2026-12-29 21:50:44]       name: 'submissions/email_submission/1798573889847_gmail_images20261229_204956.png',
+[2026-12-29 21:50:44]       uploadType: 'resumable'
+[2026-12-29 21:50:44]     },
+[2026-12-29 21:50:44]     data: {},
+[2026-12-29 21:50:44]     headers: {
+[2026-12-29 21:50:44]       'User-Agent': 'gcloud-node-storage/7.22.0 google-api-nodejs-client/9.15.1',
+[2026-12-29 21:50:44]       'x-goog-api-client': 'gl-node/24.14.1 gccl/7.22.0-CJS gccl-invocation-id/7ca56252-070d-40f5-8efe-ddab24582750',
+[2026-12-29 21:50:44]       'X-Upload-Content-Type': 'image/png',
+[2026-12-29 21:50:44]       Authorization: '<<REDACTED> - See `errorRedactor` option in `gaxios` for configuration>.',
+[2026-12-29 21:50:44]       'Content-Type': 'application/json'
+[2026-12-29 21:50:44]     },
+[2026-12-29 21:50:44]     validateStatus: [Function (anonymous)],
+[2026-12-29 21:50:44]     paramsSerializer: [Function: paramsSerializer],
+[2026-12-29 21:50:44]     body: '{}',
+[2026-12-29 21:50:44]     responseType: 'unknown',
+[2026-12-29 21:50:44]     errorRedactor: [Function: defaultErrorRedactor]
+[2026-12-29 21:50:44]   },
+[2026-12-29 21:50:44]   response: {
+[2026-12-29 21:50:44]     config: {
+[2026-12-29 21:50:44]       method: 'POST',
+[2026-12-29 21:50:44]       url: 'https://storage.googleapis.com/upload/storage/v1/b/cb-deliverables.appspot.com/o?name=submissions%2Femail_submission%2F1798573889847_gmail_images20261229_204956.png&uploadType=resumable',
+[2026-12-29 21:50:44]       params: [Object],
+[2026-12-29 21:50:44]       data: {},
+[2026-12-29 21:50:44]       headers: [Object],
+[2026-12-29 21:50:44]       validateStatus: [Function (anonymous)],
+[2026-12-29 21:50:44]       paramsSerializer: [Function: paramsSerializer],
+[2026-12-29 21:50:44]       body: '{}',
+[2026-12-29 21:50:44]       responseType: 'unknown',
+[2026-12-29 21:50:44]       errorRedactor: [Function: defaultErrorRedactor]
+[2026-12-29 21:50:44]     },
+[2026-12-29 21:50:44]     data: '{\n' +
+[2026-12-29 21:50:44]       '  "error": {\n' +
+[2026-12-29 21:50:44]       '    "code": 404,\n' +
+[2026-12-29 21:50:44]       '    "message": "The specified bucket does not exist.",\n' +
+[2026-12-29 21:50:44]       '    "errors": [\n' +
+[2026-12-29 21:50:44]       '      {\n' +
+[2026-12-29 21:50:44]       '        "message": "The specified bucket does not exist.",\n' +
+[2026-12-29 21:50:44]       '        "domain": "global",\n' +
+[2026-12-29 21:50:44]       '        "reason": "notFound"\n' +
+[2026-12-29 21:50:44]       '      }\n' +
+[2026-12-29 21:50:44]       '    ]\n' +
+[2026-12-29 21:50:44]       '  }\n' +
+[2026-12-29 21:50:44]       '}\n',
+[2026-12-29 21:50:44]     headers: {
+[2026-12-29 21:50:44]       'alt-svc': 'h3=":443"; ma=2592000,h3-29=":443"; ma=2592000',
+[2026-12-29 21:50:44]       'cache-control': 'no-cache, no-store, max-age=0, must-revalidate',
+[2026-12-29 21:50:44]       'content-length': '247',
+[2026-12-29 21:50:44]       'content-type': 'text/html; charset=UTF-8',
+[2026-12-29 21:50:44]       date: 'Tue, 29 Dec 2026 19:51:29 GMT',
+[2026-12-29 21:50:44]       expires: 'Mon, 01 Jan 1990 00:00:00 GMT',
+[2026-12-29 21:50:44]       pragma: 'no-cache',
+[2026-12-29 21:50:44]       server: 'UploadServer',
+[2026-12-29 21:50:44]       vary: 'Origin, X-Origin',
+[2026-12-29 21:50:44]       'x-goog-gcs-base-ts': '1a2c35b9725',
+[2026-12-29 21:50:44]       'x-guploader-uploadid': 'AEM5jnFRR4NQeX2w5wKLg57BKMQXKnjdglBo3doAC41kWrTC8XARtXovRsC174JekOOajD0OZMFRh0I_EpNU_oXwkkvcoGp9kNtpoSUW0EpqjuM'
+[2026-12-29 21:50:44]     },
+[2026-12-29 21:50:44]     status: 404,
+[2026-12-29 21:50:44]     statusText: 'Not Found',
+[2026-12-29 21:50:44]     request: {
+[2026-12-29 21:50:44]       responseURL: 'https://storage.googleapis.com/upload/storage/v1/b/cb-deliverables.appspot.com/o?name=submissions%2Femail_submission%2F1798573889847_gmail_images20261229_204956.png&uploadType=resumable'
+[2026-12-29 21:50:44]     }
+[2026-12-29 21:50:44]   },
+[2026-12-29 21:50:44]   error: undefined,
+[2026-12-29 21:50:44]   status: 404,
+[2026-12-29 21:50:44]   Symbol(gaxios-gaxios-error): '6.7.1'
+[2026-12-29 21:50:44] }
+[2026-12-29 21:50:44] Failed to process attachment gmail_images20261229_205142.png: GaxiosError: {
+[2026-12-29 21:50:44]   "error": {
+[2026-12-29 21:50:44]     "code": 404,
+[2026-12-29 21:50:44]     "message": "The specified bucket does not exist.",
+[2026-12-29 21:50:44]     "errors": [
+[2026-12-29 21:50:44]       {
+[2026-12-29 21:50:44]         "message": "The specified bucket does not exist.",
+[2026-12-29 21:50:44]         "domain": "global",
+[2026-12-29 21:50:44]         "reason": "notFound"
+[2026-12-29 21:50:44]       }
+[2026-12-29 21:50:44]     ]
+[2026-12-29 21:50:44]   }
+[2026-12-29 21:50:44] }
+[2026-12-29 21:50:44] System.Management.Automation.RemoteException
+[2026-12-29 21:50:44]     at Gaxios._request (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\gaxios\build\src\gaxios.js:142:23)
+[2026-12-29 21:50:44]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[2026-12-29 21:50:44]     at async JWT.requestAsync (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\@google-cloud\storage\node_modules\google-auth-library\build\src\auth\oauth2client.js:429:18)
+[2026-12-29 21:50:44]     at async Upload.makeRequest (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\@google-cloud\storage\build\cjs\src\resumable-upload.js:824:21)
+[2026-12-29 21:50:44]     at async uri.retries (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\@google-cloud\storage\build\cjs\src\resumable-upload.js:461:29)
+[2026-12-29 21:50:44]     at async Upload.createURIAsync (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\@google-cloud\storage\build\cjs\src\resumable-upload.js:458:21) {
+[2026-12-29 21:50:44]   config: {
+[2026-12-29 21:50:44]     method: 'POST',
+[2026-12-29 21:50:44]     url: 'https://storage.googleapis.com/upload/storage/v1/b/cb-deliverables.appspot.com/o?name=submissions%2Femail_submission%2F1798573890423_gmail_images20261229_205142.png&uploadType=resumable',
+[2026-12-29 21:50:44]     params: {
+[2026-12-29 21:50:44]       name: 'submissions/email_submission/1798573890423_gmail_images20261229_205142.png',
+[2026-12-29 21:50:44]       uploadType: 'resumable'
+[2026-12-29 21:50:44]     },
+[2026-12-29 21:50:44]     data: {},
+[2026-12-29 21:50:44]     headers: {
+[2026-12-29 21:50:44]       'User-Agent': 'gcloud-node-storage/7.22.0 google-api-nodejs-client/9.15.1',
+[2026-12-29 21:50:44]       'x-goog-api-client': 'gl-node/24.14.1 gccl/7.22.0-CJS gccl-invocation-id/1d7862bf-2e28-4300-a813-b680904ecf82',
+[2026-12-29 21:50:44]       'X-Upload-Content-Type': 'image/png',
+[2026-12-29 21:50:44]       Authorization: '<<REDACTED> - See `errorRedactor` option in `gaxios` for configuration>.',
+[2026-12-29 21:50:44]       'Content-Type': 'application/json'
+[2026-12-29 21:50:44]     },
+[2026-12-29 21:50:44]     validateStatus: [Function (anonymous)],
+[2026-12-29 21:50:44]     paramsSerializer: [Function: paramsSerializer],
+[2026-12-29 21:50:44]     body: '{}',
+[2026-12-29 21:50:44]     responseType: 'unknown',
+[2026-12-29 21:50:44]     errorRedactor: [Function: defaultErrorRedactor]
+[2026-12-29 21:50:44]   },
+[2026-12-29 21:50:44]   response: {
+[2026-12-29 21:50:44]     config: {
+[2026-12-29 21:50:44]       method: 'POST',
+[2026-12-29 21:50:44]       url: 'https://storage.googleapis.com/upload/storage/v1/b/cb-deliverables.appspot.com/o?name=submissions%2Femail_submission%2F1798573890423_gmail_images20261229_205142.png&uploadType=resumable',
+[2026-12-29 21:50:44]       params: [Object],
+[2026-12-29 21:50:44]       data: {},
+[2026-12-29 21:50:44]       headers: [Object],
+[2026-12-29 21:50:44]       validateStatus: [Function (anonymous)],
+[2026-12-29 21:50:44]       paramsSerializer: [Function: paramsSerializer],
+[2026-12-29 21:50:44]       body: '{}',
+[2026-12-29 21:50:44]       responseType: 'unknown',
+[2026-12-29 21:50:44]       errorRedactor: [Function: defaultErrorRedactor]
+[2026-12-29 21:50:44]     },
+[2026-12-29 21:50:44]     data: '{\n' +
+[2026-12-29 21:50:44]       '  "error": {\n' +
+[2026-12-29 21:50:44]       '    "code": 404,\n' +
+[2026-12-29 21:50:44]       '    "message": "The specified bucket does not exist.",\n' +
+[2026-12-29 21:50:44]       '    "errors": [\n' +
+[2026-12-29 21:50:44]       '      {\n' +
+[2026-12-29 21:50:44]       '        "message": "The specified bucket does not exist.",\n' +
+[2026-12-29 21:50:44]       '        "domain": "global",\n' +
+[2026-12-29 21:50:44]       '        "reason": "notFound"\n' +
+[2026-12-29 21:50:44]       '      }\n' +
+[2026-12-29 21:50:44]       '    ]\n' +
+[2026-12-29 21:50:44]       '  }\n' +
+[2026-12-29 21:50:44]       '}\n',
+[2026-12-29 21:50:44]     headers: {
+[2026-12-29 21:50:44]       'alt-svc': 'h3=":443"; ma=2592000,h3-29=":443"; ma=2592000',
+[2026-12-29 21:50:44]       'cache-control': 'no-cache, no-store, max-age=0, must-revalidate',
+[2026-12-29 21:50:44]       'content-length': '247',
+[2026-12-29 21:50:44]       'content-type': 'text/html; charset=UTF-8',
+[2026-12-29 21:50:44]       date: 'Tue, 29 Dec 2026 19:51:29 GMT',
+[2026-12-29 21:50:44]       expires: 'Mon, 01 Jan 1990 00:00:00 GMT',
+[2026-12-29 21:50:44]       pragma: 'no-cache',
+[2026-12-29 21:50:44]       server: 'UploadServer',
+[2026-12-29 21:50:44]       vary: 'Origin, X-Origin',
+[2026-12-29 21:50:44]       'x-goog-gcs-base-ts': '1a2c35b98e9',
+[2026-12-29 21:50:44]       'x-guploader-uploadid': 'AEM5jnFYRWM1pQElbbHH715IeCbAyGeysvGNvkGYFC9-h1UtwDSC8dgS7q1ntD5BIRBipZ170Z1XwXGStE038Ym6rOrm_A4Vrj7CdihSseWXmCY'
+[2026-12-29 21:50:44]     },
+[2026-12-29 21:50:44]     status: 404,
+[2026-12-29 21:50:44]     statusText: 'Not Found',
+[2026-12-29 21:50:44]     request: {
+[2026-12-29 21:50:44]       responseURL: 'https://storage.googleapis.com/upload/storage/v1/b/cb-deliverables.appspot.com/o?name=submissions%2Femail_submission%2F1798573890423_gmail_images20261229_205142.png&uploadType=resumable'
+[2026-12-29 21:50:44]     }
+[2026-12-29 21:50:44]   },
+[2026-12-29 21:50:44]   error: undefined,
+[2026-12-29 21:50:44]   status: 404,
+[2026-12-29 21:50:44]   Symbol(gaxios-gaxios-error): '6.7.1'
+[2026-12-29 21:50:44] }
+[2026-12-29 21:50:44] Failed to process attachment gmail_images20261229_205201.png: GaxiosError: {
+[2026-12-29 21:50:44]   "error": {
+[2026-12-29 21:50:44]     "code": 404,
+[2026-12-29 21:50:44]     "message": "The specified bucket does not exist.",
+[2026-12-29 21:50:44]     "errors": [
+[2026-12-29 21:50:44]       {
+[2026-12-29 21:50:44]         "message": "The specified bucket does not exist.",
+[2026-12-29 21:50:44]         "domain": "global",
+[2026-12-29 21:50:44]         "reason": "notFound"
+[2026-12-29 21:50:44]       }
+[2026-12-29 21:50:44]     ]
+[2026-12-29 21:50:44]   }
+[2026-12-29 21:50:44] }
+[2026-12-29 21:50:44] System.Management.Automation.RemoteException
+[2026-12-29 21:50:44]     at Gaxios._request (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\gaxios\build\src\gaxios.js:142:23)
+[2026-12-29 21:50:44]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[2026-12-29 21:50:44]     at async JWT.requestAsync (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\@google-cloud\storage\node_modules\google-auth-library\build\src\auth\oauth2client.js:429:18)
+[2026-12-29 21:50:44]     at async Upload.makeRequest (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\@google-cloud\storage\build\cjs\src\resumable-upload.js:824:21)
+[2026-12-29 21:50:44]     at async uri.retries (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\@google-cloud\storage\build\cjs\src\resumable-upload.js:461:29)
+[2026-12-29 21:50:44]     at async Upload.createURIAsync (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\@google-cloud\storage\build\cjs\src\resumable-upload.js:458:21) {
+[2026-12-29 21:50:44]   config: {
+[2026-12-29 21:50:44]     method: 'POST',
+[2026-12-29 21:50:44]     url: 'https://storage.googleapis.com/upload/storage/v1/b/cb-deliverables.appspot.com/o?name=submissions%2Femail_submission%2F1798573890879_gmail_images20261229_205201.png&uploadType=resumable',
+[2026-12-29 21:50:44]     params: {
+[2026-12-29 21:50:44]       name: 'submissions/email_submission/1798573890879_gmail_images20261229_205201.png',
+[2026-12-29 21:50:44]       uploadType: 'resumable'
+[2026-12-29 21:50:44]     },
+[2026-12-29 21:50:44]     data: {},
+[2026-12-29 21:50:44]     headers: {
+[2026-12-29 21:50:44]       'User-Agent': 'gcloud-node-storage/7.22.0 google-api-nodejs-client/9.15.1',
+[2026-12-29 21:50:44]       'x-goog-api-client': 'gl-node/24.14.1 gccl/7.22.0-CJS gccl-invocation-id/6b724254-d14a-4a2d-bab9-35fbc98a7b5c',
+[2026-12-29 21:50:44]       'X-Upload-Content-Type': 'image/png',
+[2026-12-29 21:50:44]       Authorization: '<<REDACTED> - See `errorRedactor` option in `gaxios` for configuration>.',
+[2026-12-29 21:50:44]       'Content-Type': 'application/json'
+[2026-12-29 21:50:44]     },
+[2026-12-29 21:50:44]     validateStatus: [Function (anonymous)],
+[2026-12-29 21:50:44]     paramsSerializer: [Function: paramsSerializer],
+[2026-12-29 21:50:44]     body: '{}',
+[2026-12-29 21:50:44]     responseType: 'unknown',
+[2026-12-29 21:50:44]     errorRedactor: [Function: defaultErrorRedactor]
+[2026-12-29 21:50:44]   },
+[2026-12-29 21:50:44]   response: {
+[2026-12-29 21:50:44]     config: {
+[2026-12-29 21:50:44]       method: 'POST',
+[2026-12-29 21:50:44]       url: 'https://storage.googleapis.com/upload/storage/v1/b/cb-deliverables.appspot.com/o?name=submissions%2Femail_submission%2F1798573890879_gmail_images20261229_205201.png&uploadType=resumable',
+[2026-12-29 21:50:44]       params: [Object],
+[2026-12-29 21:50:44]       data: {},
+[2026-12-29 21:50:44]       headers: [Object],
+[2026-12-29 21:50:44]       validateStatus: [Function (anonymous)],
+[2026-12-29 21:50:44]       paramsSerializer: [Function: paramsSerializer],
+[2026-12-29 21:50:44]       body: '{}',
+[2026-12-29 21:50:44]       responseType: 'unknown',
+[2026-12-29 21:50:44]       errorRedactor: [Function: defaultErrorRedactor]
+[2026-12-29 21:50:44]     },
+[2026-12-29 21:50:44]     data: '{\n' +
+[2026-12-29 21:50:44]       '  "error": {\n' +
+[2026-12-29 21:50:44]       '    "code": 404,\n' +
+[2026-12-29 21:50:44]       '    "message": "The specified bucket does not exist.",\n' +
+[2026-12-29 21:50:44]       '    "errors": [\n' +
+[2026-12-29 21:50:44]       '      {\n' +
+[2026-12-29 21:50:44]       '        "message": "The specified bucket does not exist.",\n' +
+[2026-12-29 21:50:44]       '        "domain": "global",\n' +
+[2026-12-29 21:50:44]       '        "reason": "notFound"\n' +
+[2026-12-29 21:50:44]       '      }\n' +
+[2026-12-29 21:50:44]       '    ]\n' +
+[2026-12-29 21:50:44]       '  }\n' +
+[2026-12-29 21:50:44]       '}\n',
+[2026-12-29 21:50:44]     headers: {
+[2026-12-29 21:50:44]       'alt-svc': 'h3=":443"; ma=2592000,h3-29=":443"; ma=2592000',
+[2026-12-29 21:50:44]       'cache-control': 'no-cache, no-store, max-age=0, must-revalidate',
+[2026-12-29 21:50:44]       'content-length': '247',
+[2026-12-29 21:50:44]       'content-type': 'text/html; charset=UTF-8',
+[2026-12-29 21:50:44]       date: 'Tue, 29 Dec 2026 19:51:30 GMT',
+[2026-12-29 21:50:44]       expires: 'Mon, 01 Jan 1990 00:00:00 GMT',
+[2026-12-29 21:50:44]       pragma: 'no-cache',
+[2026-12-29 21:50:44]       server: 'UploadServer',
+[2026-12-29 21:50:44]       vary: 'Origin, X-Origin',
+[2026-12-29 21:50:44]       'x-goog-gcs-base-ts': '1a2c35b9b20',
+[2026-12-29 21:50:44]       'x-guploader-uploadid': 'AEM5jnG8knIaH417jmAnS4k3crm00JU823gTUC7xVPJfofIvSF--rZayQlA1ZZJKAS8KFNMSAsRyxHrt6tFQVIbxcTSiXnQ1qTy-vJo8ewo_XQ'
+[2026-12-29 21:50:44]     },
+[2026-12-29 21:50:44]     status: 404,
+[2026-12-29 21:50:44]     statusText: 'Not Found',
+[2026-12-29 21:50:44]     request: {
+[2026-12-29 21:50:44]       responseURL: 'https://storage.googleapis.com/upload/storage/v1/b/cb-deliverables.appspot.com/o?name=submissions%2Femail_submission%2F1798573890879_gmail_images20261229_205201.png&uploadType=resumable'
+[2026-12-29 21:50:44]     }
+[2026-12-29 21:50:44]   },
+[2026-12-29 21:50:44]   error: undefined,
+[2026-12-29 21:50:44]   status: 404,
+[2026-12-29 21:50:44]   Symbol(gaxios-gaxios-error): '6.7.1'
+[2026-12-29 21:50:44] }
+[2026-12-29 21:50:44] Failed to process attachment gmail_images20261229_205224.png: GaxiosError: {
+[2026-12-29 21:50:44]   "error": {
+[2026-12-29 21:50:44]     "code": 404,
+[2026-12-29 21:50:44]     "message": "The specified bucket does not exist.",
+[2026-12-29 21:50:44]     "errors": [
+[2026-12-29 21:50:44]       {
+[2026-12-29 21:50:44]         "message": "The specified bucket does not exist.",
+[2026-12-29 21:50:44]         "domain": "global",
+[2026-12-29 21:50:44]         "reason": "notFound"
+[2026-12-29 21:50:44]       }
+[2026-12-29 21:50:44]     ]
+[2026-12-29 21:50:44]   }
+[2026-12-29 21:50:44] }
+[2026-12-29 21:50:44] System.Management.Automation.RemoteException
+[2026-12-29 21:50:44]     at Gaxios._request (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\gaxios\build\src\gaxios.js:142:23)
+[2026-12-29 21:50:44]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[2026-12-29 21:50:44]     at async JWT.requestAsync (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\@google-cloud\storage\node_modules\google-auth-library\build\src\auth\oauth2client.js:429:18)
+[2026-12-29 21:50:44]     at async Upload.makeRequest (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\@google-cloud\storage\build\cjs\src\resumable-upload.js:824:21)
+[2026-12-29 21:50:44]     at async uri.retries (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\@google-cloud\storage\build\cjs\src\resumable-upload.js:461:29)
+[2026-12-29 21:50:44]     at async Upload.createURIAsync (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\@google-cloud\storage\build\cjs\src\resumable-upload.js:458:21) {
+[2026-12-29 21:50:44]   config: {
+[2026-12-29 21:50:44]     method: 'POST',
+[2026-12-29 21:50:44]     url: 'https://storage.googleapis.com/upload/storage/v1/b/cb-deliverables.appspot.com/o?name=submissions%2Femail_submission%2F1798573891444_gmail_images20261229_205224.png&uploadType=resumable',
+[2026-12-29 21:50:44]     params: {
+[2026-12-29 21:50:44]       name: 'submissions/email_submission/1798573891444_gmail_images20261229_205224.png',
+[2026-12-29 21:50:44]       uploadType: 'resumable'
+[2026-12-29 21:50:44]     },
+[2026-12-29 21:50:44]     data: {},
+[2026-12-29 21:50:44]     headers: {
+[2026-12-29 21:50:44]       'User-Agent': 'gcloud-node-storage/7.22.0 google-api-nodejs-client/9.15.1',
+[2026-12-29 21:50:44]       'x-goog-api-client': 'gl-node/24.14.1 gccl/7.22.0-CJS gccl-invocation-id/9e9662f3-70b9-4948-a5b9-7a5a116bf6eb',
+[2026-12-29 21:50:44]       'X-Upload-Content-Type': 'image/png',
+[2026-12-29 21:50:44]       Authorization: '<<REDACTED> - See `errorRedactor` option in `gaxios` for configuration>.',
+[2026-12-29 21:50:44]       'Content-Type': 'application/json'
+[2026-12-29 21:50:44]     },
+[2026-12-29 21:50:44]     validateStatus: [Function (anonymous)],
+[2026-12-29 21:50:44]     paramsSerializer: [Function: paramsSerializer],
+[2026-12-29 21:50:44]     body: '{}',
+[2026-12-29 21:50:44]     responseType: 'unknown',
+[2026-12-29 21:50:44]     errorRedactor: [Function: defaultErrorRedactor]
+[2026-12-29 21:50:44]   },
+[2026-12-29 21:50:44]   response: {
+[2026-12-29 21:50:44]     config: {
+[2026-12-29 21:50:44]       method: 'POST',
+[2026-12-29 21:50:44]       url: 'https://storage.googleapis.com/upload/storage/v1/b/cb-deliverables.appspot.com/o?name=submissions%2Femail_submission%2F1798573891444_gmail_images20261229_205224.png&uploadType=resumable',
+[2026-12-29 21:50:44]       params: [Object],
+[2026-12-29 21:50:44]       data: {},
+[2026-12-29 21:50:44]       headers: [Object],
+[2026-12-29 21:50:44]       validateStatus: [Function (anonymous)],
+[2026-12-29 21:50:44]       paramsSerializer: [Function: paramsSerializer],
+[2026-12-29 21:50:44]       body: '{}',
+[2026-12-29 21:50:44]       responseType: 'unknown',
+[2026-12-29 21:50:44]       errorRedactor: [Function: defaultErrorRedactor]
+[2026-12-29 21:50:44]     },
+[2026-12-29 21:50:44]     data: '{\n' +
+[2026-12-29 21:50:44]       '  "error": {\n' +
+[2026-12-29 21:50:44]       '    "code": 404,\n' +
+[2026-12-29 21:50:44]       '    "message": "The specified bucket does not exist.",\n' +
+[2026-12-29 21:50:44]       '    "errors": [\n' +
+[2026-12-29 21:50:44]       '      {\n' +
+[2026-12-29 21:50:44]       '        "message": "The specified bucket does not exist.",\n' +
+[2026-12-29 21:50:44]       '        "domain": "global",\n' +
+[2026-12-29 21:50:44]       '        "reason": "notFound"\n' +
+[2026-12-29 21:50:44]       '      }\n' +
+[2026-12-29 21:50:44]       '    ]\n' +
+[2026-12-29 21:50:44]       '  }\n' +
+[2026-12-29 21:50:44]       '}\n',
+[2026-12-29 21:50:44]     headers: {
+[2026-12-29 21:50:44]       'alt-svc': 'h3=":443"; ma=2592000,h3-29=":443"; ma=2592000',
+[2026-12-29 21:50:44]       'cache-control': 'no-cache, no-store, max-age=0, must-revalidate',
+[2026-12-29 21:50:44]       'content-length': '247',
+[2026-12-29 21:50:44]       'content-type': 'text/html; charset=UTF-8',
+[2026-12-29 21:50:44]       date: 'Tue, 29 Dec 2026 19:51:30 GMT',
+[2026-12-29 21:50:44]       expires: 'Mon, 01 Jan 1990 00:00:00 GMT',
+[2026-12-29 21:50:44]       pragma: 'no-cache',
+[2026-12-29 21:50:44]       server: 'UploadServer',
+[2026-12-29 21:50:44]       vary: 'Origin, X-Origin',
+[2026-12-29 21:50:44]       'x-goog-gcs-base-ts': '1a2c35b9d36',
+[2026-12-29 21:50:44]       'x-guploader-uploadid': 'AEM5jnFXh2N_ArSWQl9lvo8A3hEIpbfxX2Hm9iKAuT7_3A8-kcAmcBL13XLoyuZWj7qlKcwu8JqftV3BfGvfb_fWb0bh_V1whXzswPKYG2N5qbY'
+[2026-12-29 21:50:44]     },
+[2026-12-29 21:50:44]     status: 404,
+[2026-12-29 21:50:44]     statusText: 'Not Found',
+[2026-12-29 21:50:44]     request: {
+[2026-12-29 21:50:44]       responseURL: 'https://storage.googleapis.com/upload/storage/v1/b/cb-deliverables.appspot.com/o?name=submissions%2Femail_submission%2F1798573891444_gmail_images20261229_205224.png&uploadType=resumable'
+[2026-12-29 21:50:44]     }
+[2026-12-29 21:50:44]   },
+[2026-12-29 21:50:44]   error: undefined,
+[2026-12-29 21:50:44]   status: 404,
+[2026-12-29 21:50:44]   Symbol(gaxios-gaxios-error): '6.7.1'
+[2026-12-29 21:50:44] }
+[2026-12-29 21:50:44] Failed to process attachment 37182.jpg: GaxiosError: {
+[2026-12-29 21:50:44]   "error": {
+[2026-12-29 21:50:44]     "code": 404,
+[2026-12-29 21:50:44]     "message": "The specified bucket does not exist.",
+[2026-12-29 21:50:44]     "errors": [
+[2026-12-29 21:50:44]       {
+[2026-12-29 21:50:44]         "message": "The specified bucket does not exist.",
+[2026-12-29 21:50:44]         "domain": "global",
+[2026-12-29 21:50:44]         "reason": "notFound"
+[2026-12-29 21:50:44]       }
+[2026-12-29 21:50:44]     ]
+[2026-12-29 21:50:44]   }
+[2026-12-29 21:50:44] }
+[2026-12-29 21:50:44] System.Management.Automation.RemoteException
+[2026-12-29 21:50:44]     at Gaxios._request (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\gaxios\build\src\gaxios.js:142:23)
+[2026-12-29 21:50:44]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[2026-12-29 21:50:44]     at async JWT.requestAsync (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\@google-cloud\storage\node_modules\google-auth-library\build\src\auth\oauth2client.js:429:18)
+[2026-12-29 21:50:44]     at async Upload.makeRequest (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\@google-cloud\storage\build\cjs\src\resumable-upload.js:824:21)
+[2026-12-29 21:50:44]     at async uri.retries (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\@google-cloud\storage\build\cjs\src\resumable-upload.js:461:29)
+[2026-12-29 21:50:44]     at async Upload.createURIAsync (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\@google-cloud\storage\build\cjs\src\resumable-upload.js:458:21) {
+[2026-12-29 21:50:44]   config: {
+[2026-12-29 21:50:44]     method: 'POST',
+[2026-12-29 21:50:44]     url: 'https://storage.googleapis.com/upload/storage/v1/b/cb-deliverables.appspot.com/o?name=submissions%2Femail_submission%2F1798573891974_37182.jpg&uploadType=resumable',
+[2026-12-29 21:50:44]     params: {
+[2026-12-29 21:50:44]       name: 'submissions/email_submission/1798573891974_37182.jpg',
+[2026-12-29 21:50:44]       uploadType: 'resumable'
+[2026-12-29 21:50:44]     },
+[2026-12-29 21:50:44]     data: {},
+[2026-12-29 21:50:44]     headers: {
+[2026-12-29 21:50:44]       'User-Agent': 'gcloud-node-storage/7.22.0 google-api-nodejs-client/9.15.1',
+[2026-12-29 21:50:44]       'x-goog-api-client': 'gl-node/24.14.1 gccl/7.22.0-CJS gccl-invocation-id/4e2f60f4-8109-44ff-9025-f2b128039c4a',
+[2026-12-29 21:50:44]       'X-Upload-Content-Type': 'image/jpeg',
+[2026-12-29 21:50:44]       Authorization: '<<REDACTED> - See `errorRedactor` option in `gaxios` for configuration>.',
+[2026-12-29 21:50:44]       'Content-Type': 'application/json'
+[2026-12-29 21:50:44]     },
+[2026-12-29 21:50:44]     validateStatus: [Function (anonymous)],
+[2026-12-29 21:50:44]     paramsSerializer: [Function: paramsSerializer],
+[2026-12-29 21:50:44]     body: '{}',
+[2026-12-29 21:50:44]     responseType: 'unknown',
+[2026-12-29 21:50:44]     errorRedactor: [Function: defaultErrorRedactor]
+[2026-12-29 21:50:44]   },
+[2026-12-29 21:50:44]   response: {
+[2026-12-29 21:50:44]     config: {
+[2026-12-29 21:50:44]       method: 'POST',
+[2026-12-29 21:50:44]       url: 'https://storage.googleapis.com/upload/storage/v1/b/cb-deliverables.appspot.com/o?name=submissions%2Femail_submission%2F1798573891974_37182.jpg&uploadType=resumable',
+[2026-12-29 21:50:44]       params: [Object],
+[2026-12-29 21:50:44]       data: {},
+[2026-12-29 21:50:44]       headers: [Object],
+[2026-12-29 21:50:44]       validateStatus: [Function (anonymous)],
+[2026-12-29 21:50:44]       paramsSerializer: [Function: paramsSerializer],
+[2026-12-29 21:50:44]       body: '{}',
+[2026-12-29 21:50:44]       responseType: 'unknown',
+[2026-12-29 21:50:44]       errorRedactor: [Function: defaultErrorRedactor]
+[2026-12-29 21:50:44]     },
+[2026-12-29 21:50:44]     data: '{\n' +
+[2026-12-29 21:50:44]       '  "error": {\n' +
+[2026-12-29 21:50:44]       '    "code": 404,\n' +
+[2026-12-29 21:50:44]       '    "message": "The specified bucket does not exist.",\n' +
+[2026-12-29 21:50:44]       '    "errors": [\n' +
+[2026-12-29 21:50:44]       '      {\n' +
+[2026-12-29 21:50:44]       '        "message": "The specified bucket does not exist.",\n' +
+[2026-12-29 21:50:44]       '        "domain": "global",\n' +
+[2026-12-29 21:50:44]       '        "reason": "notFound"\n' +
+[2026-12-29 21:50:44]       '      }\n' +
+[2026-12-29 21:50:44]       '    ]\n' +
+[2026-12-29 21:50:44]       '  }\n' +
+[2026-12-29 21:50:44]       '}\n',
+[2026-12-29 21:50:44]     headers: {
+[2026-12-29 21:50:44]       'alt-svc': 'h3=":443"; ma=2592000,h3-29=":443"; ma=2592000',
+[2026-12-29 21:50:44]       'cache-control': 'no-cache, no-store, max-age=0, must-revalidate',
+[2026-12-29 21:50:44]       'content-length': '247',
+[2026-12-29 21:50:44]       'content-type': 'text/html; charset=UTF-8',
+[2026-12-29 21:50:44]       date: 'Tue, 29 Dec 2026 19:51:31 GMT',
+[2026-12-29 21:50:44]       expires: 'Mon, 01 Jan 1990 00:00:00 GMT',
+[2026-12-29 21:50:44]       pragma: 'no-cache',
+[2026-12-29 21:50:44]       server: 'UploadServer',
+[2026-12-29 21:50:44]       vary: 'Origin, X-Origin',
+[2026-12-29 21:50:44]       'x-goog-gcs-base-ts': '1a2c35b9eef',
+[2026-12-29 21:50:44]       'x-guploader-uploadid': 'AEM5jnGIUziBZjG_QZNnU7EnFLfM96WSOtxF1DxuhMKfpjgiKaIKNwvOgXWvpjviU3VZfURIhqCMf2FaAKGAxEBCQsFtnPZ4iL4ofbFXdn_-BQ'
+[2026-12-29 21:50:44]     },
+[2026-12-29 21:50:44]     status: 404,
+[2026-12-29 21:50:44]     statusText: 'Not Found',
+[2026-12-29 21:50:44]     request: {
+[2026-12-29 21:50:44]       responseURL: 'https://storage.googleapis.com/upload/storage/v1/b/cb-deliverables.appspot.com/o?name=submissions%2Femail_submission%2F1798573891974_37182.jpg&uploadType=resumable'
+[2026-12-29 21:50:44]     }
+[2026-12-29 21:50:44]   },
+[2026-12-29 21:50:44]   error: undefined,
+[2026-12-29 21:50:44]   status: 404,
+[2026-12-29 21:50:44]   Symbol(gaxios-gaxios-error): '6.7.1'
+[2026-12-29 21:50:44] }
+[2026-12-29 21:50:44] Failed to process attachment 37180.jpg: GaxiosError: {
+[2026-12-29 21:50:44]   "error": {
+[2026-12-29 21:50:44]     "code": 404,
+[2026-12-29 21:50:44]     "message": "The specified bucket does not exist.",
+[2026-12-29 21:50:44]     "errors": [
+[2026-12-29 21:50:44]       {
+[2026-12-29 21:50:44]         "message": "The specified bucket does not exist.",
+[2026-12-29 21:50:44]         "domain": "global",
+[2026-12-29 21:50:44]         "reason": "notFound"
+[2026-12-29 21:50:44]       }
+[2026-12-29 21:50:44]     ]
+[2026-12-29 21:50:44]   }
+[2026-12-29 21:50:44] }
+[2026-12-29 21:50:44] System.Management.Automation.RemoteException
+[2026-12-29 21:50:44]     at Gaxios._request (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\gaxios\build\src\gaxios.js:142:23)
+[2026-12-29 21:50:44]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[2026-12-29 21:50:44]     at async JWT.requestAsync (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\@google-cloud\storage\node_modules\google-auth-library\build\src\auth\oauth2client.js:429:18)
+[2026-12-29 21:50:44]     at async Upload.makeRequest (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\@google-cloud\storage\build\cjs\src\resumable-upload.js:824:21)
+[2026-12-29 21:50:44]     at async uri.retries (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\@google-cloud\storage\build\cjs\src\resumable-upload.js:461:29)
+[2026-12-29 21:50:44]     at async Upload.createURIAsync (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\@google-cloud\storage\build\cjs\src\resumable-upload.js:458:21) {
+[2026-12-29 21:50:44]   config: {
+[2026-12-29 21:50:44]     method: 'POST',
+[2026-12-29 21:50:44]     url: 'https://storage.googleapis.com/upload/storage/v1/b/cb-deliverables.appspot.com/o?name=submissions%2Femail_submission%2F1798573892421_37180.jpg&uploadType=resumable',
+[2026-12-29 21:50:44]     params: {
+[2026-12-29 21:50:44]       name: 'submissions/email_submission/1798573892421_37180.jpg',
+[2026-12-29 21:50:44]       uploadType: 'resumable'
+[2026-12-29 21:50:44]     },
+[2026-12-29 21:50:44]     data: {},
+[2026-12-29 21:50:44]     headers: {
+[2026-12-29 21:50:44]       'User-Agent': 'gcloud-node-storage/7.22.0 google-api-nodejs-client/9.15.1',
+[2026-12-29 21:50:44]       'x-goog-api-client': 'gl-node/24.14.1 gccl/7.22.0-CJS gccl-invocation-id/8311805e-0fd2-4dbb-b5bc-f2a7d6ecefe0',
+[2026-12-29 21:50:44]       'X-Upload-Content-Type': 'image/jpeg',
+[2026-12-29 21:50:44]       Authorization: '<<REDACTED> - See `errorRedactor` option in `gaxios` for configuration>.',
+[2026-12-29 21:50:44]       'Content-Type': 'application/json'
+[2026-12-29 21:50:44]     },
+[2026-12-29 21:50:44]     validateStatus: [Function (anonymous)],
+[2026-12-29 21:50:44]     paramsSerializer: [Function: paramsSerializer],
+[2026-12-29 21:50:44]     body: '{}',
+[2026-12-29 21:50:44]     responseType: 'unknown',
+[2026-12-29 21:50:44]     errorRedactor: [Function: defaultErrorRedactor]
+[2026-12-29 21:50:44]   },
+[2026-12-29 21:50:44]   response: {
+[2026-12-29 21:50:44]     config: {
+[2026-12-29 21:50:44]       method: 'POST',
+[2026-12-29 21:50:44]       url: 'https://storage.googleapis.com/upload/storage/v1/b/cb-deliverables.appspot.com/o?name=submissions%2Femail_submission%2F1798573892421_37180.jpg&uploadType=resumable',
+[2026-12-29 21:50:44]       params: [Object],
+[2026-12-29 21:50:44]       data: {},
+[2026-12-29 21:50:44]       headers: [Object],
+[2026-12-29 21:50:44]       validateStatus: [Function (anonymous)],
+[2026-12-29 21:50:44]       paramsSerializer: [Function: paramsSerializer],
+[2026-12-29 21:50:44]       body: '{}',
+[2026-12-29 21:50:44]       responseType: 'unknown',
+[2026-12-29 21:50:44]       errorRedactor: [Function: defaultErrorRedactor]
+[2026-12-29 21:50:44]     },
+[2026-12-29 21:50:44]     data: '{\n' +
+[2026-12-29 21:50:44]       '  "error": {\n' +
+[2026-12-29 21:50:44]       '    "code": 404,\n' +
+[2026-12-29 21:50:44]       '    "message": "The specified bucket does not exist.",\n' +
+[2026-12-29 21:50:44]       '    "errors": [\n' +
+[2026-12-29 21:50:44]       '      {\n' +
+[2026-12-29 21:50:44]       '        "message": "The specified bucket does not exist.",\n' +
+[2026-12-29 21:50:44]       '        "domain": "global",\n' +
+[2026-12-29 21:50:44]       '        "reason": "notFound"\n' +
+[2026-12-29 21:50:44]       '      }\n' +
+[2026-12-29 21:50:44]       '    ]\n' +
+[2026-12-29 21:50:44]       '  }\n' +
+[2026-12-29 21:50:44]       '}\n',
+[2026-12-29 21:50:44]     headers: {
+[2026-12-29 21:50:44]       'alt-svc': 'h3=":443"; ma=2592000,h3-29=":443"; ma=2592000',
+[2026-12-29 21:50:44]       'cache-control': 'no-cache, no-store, max-age=0, must-revalidate',
+[2026-12-29 21:50:44]       'content-length': '247',
+[2026-12-29 21:50:44]       'content-type': 'text/html; charset=UTF-8',
+[2026-12-29 21:50:44]       date: 'Tue, 29 Dec 2026 19:51:31 GMT',
+[2026-12-29 21:50:44]       expires: 'Mon, 01 Jan 1990 00:00:00 GMT',
+[2026-12-29 21:50:44]       pragma: 'no-cache',
+[2026-12-29 21:50:44]       server: 'UploadServer',
+[2026-12-29 21:50:44]       vary: 'Origin, X-Origin',
+[2026-12-29 21:50:44]       'x-goog-gcs-base-ts': '1a2c35ba0dd',
+[2026-12-29 21:50:44]       'x-guploader-uploadid': 'AEM5jnGbIHWhPwH1XJTMnfoCALzqUe6qYZ2xUYlbzrP9F8pb_xGtFcWewCfXc0WDVFsf62fg0eNBNzExuksgvDkr8VA-CYE0kRfPyVmelgiSiE0'
+[2026-12-29 21:50:44]     },
+[2026-12-29 21:50:44]     status: 404,
+[2026-12-29 21:50:44]     statusText: 'Not Found',
+[2026-12-29 21:50:44]     request: {
+[2026-12-29 21:50:44]       responseURL: 'https://storage.googleapis.com/upload/storage/v1/b/cb-deliverables.appspot.com/o?name=submissions%2Femail_submission%2F1798573892421_37180.jpg&uploadType=resumable'
+[2026-12-29 21:50:44]     }
+[2026-12-29 21:50:44]   },
+[2026-12-29 21:50:44]   error: undefined,
+[2026-12-29 21:50:44]   status: 404,
+[2026-12-29 21:50:44]   Symbol(gaxios-gaxios-error): '6.7.1'
+[2026-12-29 21:50:44] }
+[2026-12-29 21:50:44] Failed to process attachment 37182.jpg: GaxiosError: {
+[2026-12-29 21:50:44]   "error": {
+[2026-12-29 21:50:44]     "code": 404,
+[2026-12-29 21:50:44]     "message": "The specified bucket does not exist.",
+[2026-12-29 21:50:44]     "errors": [
+[2026-12-29 21:50:44]       {
+[2026-12-29 21:50:44]         "message": "The specified bucket does not exist.",
+[2026-12-29 21:50:44]         "domain": "global",
+[2026-12-29 21:50:44]         "reason": "notFound"
+[2026-12-29 21:50:44]       }
+[2026-12-29 21:50:44]     ]
+[2026-12-29 21:50:44]   }
+[2026-12-29 21:50:44] }
+[2026-12-29 21:50:44] System.Management.Automation.RemoteException
+[2026-12-29 21:50:44]     at Gaxios._request (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\gaxios\build\src\gaxios.js:142:23)
+[2026-12-29 21:50:44]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[2026-12-29 21:50:44]     at async JWT.requestAsync (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\@google-cloud\storage\node_modules\google-auth-library\build\src\auth\oauth2client.js:429:18)
+[2026-12-29 21:50:44]     at async Upload.makeRequest (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\@google-cloud\storage\build\cjs\src\resumable-upload.js:824:21)
+[2026-12-29 21:50:44]     at async uri.retries (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\@google-cloud\storage\build\cjs\src\resumable-upload.js:461:29)
+[2026-12-29 21:50:44]     at async Upload.createURIAsync (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\@google-cloud\storage\build\cjs\src\resumable-upload.js:458:21) {
+[2026-12-29 21:50:44]   config: {
+[2026-12-29 21:50:44]     method: 'POST',
+[2026-12-29 21:50:44]     url: 'https://storage.googleapis.com/upload/storage/v1/b/cb-deliverables.appspot.com/o?name=submissions%2Femail_submission%2F1798573892913_37182.jpg&uploadType=resumable',
+[2026-12-29 21:50:44]     params: {
+[2026-12-29 21:50:44]       name: 'submissions/email_submission/1798573892913_37182.jpg',
+[2026-12-29 21:50:44]       uploadType: 'resumable'
+[2026-12-29 21:50:44]     },
+[2026-12-29 21:50:44]     data: {},
+[2026-12-29 21:50:44]     headers: {
+[2026-12-29 21:50:44]       'User-Agent': 'gcloud-node-storage/7.22.0 google-api-nodejs-client/9.15.1',
+[2026-12-29 21:50:44]       'x-goog-api-client': 'gl-node/24.14.1 gccl/7.22.0-CJS gccl-invocation-id/4d7b069c-dd49-41d9-9afb-953ef6aa29e5',
+[2026-12-29 21:50:44]       'X-Upload-Content-Type': 'image/jpeg',
+[2026-12-29 21:50:44]       Authorization: '<<REDACTED> - See `errorRedactor` option in `gaxios` for configuration>.',
+[2026-12-29 21:50:44]       'Content-Type': 'application/json'
+[2026-12-29 21:50:44]     },
+[2026-12-29 21:50:44]     validateStatus: [Function (anonymous)],
+[2026-12-29 21:50:44]     paramsSerializer: [Function: paramsSerializer],
+[2026-12-29 21:50:44]     body: '{}',
+[2026-12-29 21:50:44]     responseType: 'unknown',
+[2026-12-29 21:50:44]     errorRedactor: [Function: defaultErrorRedactor]
+[2026-12-29 21:50:44]   },
+[2026-12-29 21:50:44]   response: {
+[2026-12-29 21:50:44]     config: {
+[2026-12-29 21:50:44]       method: 'POST',
+[2026-12-29 21:50:44]       url: 'https://storage.googleapis.com/upload/storage/v1/b/cb-deliverables.appspot.com/o?name=submissions%2Femail_submission%2F1798573892913_37182.jpg&uploadType=resumable',
+[2026-12-29 21:50:44]       params: [Object],
+[2026-12-29 21:50:44]       data: {},
+[2026-12-29 21:50:44]       headers: [Object],
+[2026-12-29 21:50:44]       validateStatus: [Function (anonymous)],
+[2026-12-29 21:50:44]       paramsSerializer: [Function: paramsSerializer],
+[2026-12-29 21:50:44]       body: '{}',
+[2026-12-29 21:50:44]       responseType: 'unknown',
+[2026-12-29 21:50:44]       errorRedactor: [Function: defaultErrorRedactor]
+[2026-12-29 21:50:44]     },
+[2026-12-29 21:50:44]     data: '{\n' +
+[2026-12-29 21:50:44]       '  "error": {\n' +
+[2026-12-29 21:50:44]       '    "code": 404,\n' +
+[2026-12-29 21:50:44]       '    "message": "The specified bucket does not exist.",\n' +
+[2026-12-29 21:50:44]       '    "errors": [\n' +
+[2026-12-29 21:50:44]       '      {\n' +
+[2026-12-29 21:50:44]       '        "message": "The specified bucket does not exist.",\n' +
+[2026-12-29 21:50:44]       '        "domain": "global",\n' +
+[2026-12-29 21:50:44]       '        "reason": "notFound"\n' +
+[2026-12-29 21:50:44]       '      }\n' +
+[2026-12-29 21:50:44]       '    ]\n' +
+[2026-12-29 21:50:44]       '  }\n' +
+[2026-12-29 21:50:44]       '}\n',
+[2026-12-29 21:50:44]     headers: {
+[2026-12-29 21:50:44]       'alt-svc': 'h3=":443"; ma=2592000,h3-29=":443"; ma=2592000',
+[2026-12-29 21:50:44]       'cache-control': 'no-cache, no-store, max-age=0, must-revalidate',
+[2026-12-29 21:50:44]       'content-length': '247',
+[2026-12-29 21:50:44]       'content-type': 'text/html; charset=UTF-8',
+[2026-12-29 21:50:44]       date: 'Tue, 29 Dec 2026 19:51:32 GMT',
+[2026-12-29 21:50:44]       expires: 'Mon, 01 Jan 1990 00:00:00 GMT',
+[2026-12-29 21:50:44]       pragma: 'no-cache',
+[2026-12-29 21:50:44]       server: 'UploadServer',
+[2026-12-29 21:50:44]       vary: 'Origin, X-Origin',
+[2026-12-29 21:50:44]       'x-goog-gcs-base-ts': '1a2c35ba250',
+[2026-12-29 21:50:44]       'x-guploader-uploadid': 'AEM5jnEE4kGdG1LdWNeaGMABZCib3HVuO9EBNxYZQ6VpApNVrgBhnMlniWWODExgO5lstb7H7FBSTPzwBE4e6OyegtHw6gYWxUf1Y7JWXNDNVtk'
+[2026-12-29 21:50:44]     },
+[2026-12-29 21:50:44]     status: 404,
+[2026-12-29 21:50:44]     statusText: 'Not Found',
+[2026-12-29 21:50:44]     request: {
+[2026-12-29 21:50:44]       responseURL: 'https://storage.googleapis.com/upload/storage/v1/b/cb-deliverables.appspot.com/o?name=submissions%2Femail_submission%2F1798573892913_37182.jpg&uploadType=resumable'
+[2026-12-29 21:50:44]     }
+[2026-12-29 21:50:44]   },
+[2026-12-29 21:50:44]   error: undefined,
+[2026-12-29 21:50:44]   status: 404,
+[2026-12-29 21:50:44]   Symbol(gaxios-gaxios-error): '6.7.1'
+[2026-12-29 21:50:44] }
+[2026-12-29 21:50:44] Failed to process attachment 37180.jpg: GaxiosError: {
+[2026-12-29 21:50:44]   "error": {
+[2026-12-29 21:50:44]     "code": 404,
+[2026-12-29 21:50:44]     "message": "The specified bucket does not exist.",
+[2026-12-29 21:50:44]     "errors": [
+[2026-12-29 21:50:44]       {
+[2026-12-29 21:50:44]         "message": "The specified bucket does not exist.",
+[2026-12-29 21:50:44]         "domain": "global",
+[2026-12-29 21:50:44]         "reason": "notFound"
+[2026-12-29 21:50:44]       }
+[2026-12-29 21:50:44]     ]
+[2026-12-29 21:50:44]   }
+[2026-12-29 21:50:44] }
+[2026-12-29 21:50:44] System.Management.Automation.RemoteException
+[2026-12-29 21:50:44]     at Gaxios._request (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\gaxios\build\src\gaxios.js:142:23)
+[2026-12-29 21:50:44]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[2026-12-29 21:50:44]     at async JWT.requestAsync (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\@google-cloud\storage\node_modules\google-auth-library\build\src\auth\oauth2client.js:429:18)
+[2026-12-29 21:50:44]     at async Upload.makeRequest (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\@google-cloud\storage\build\cjs\src\resumable-upload.js:824:21)
+[2026-12-29 21:50:44]     at async uri.retries (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\@google-cloud\storage\build\cjs\src\resumable-upload.js:461:29)
+[2026-12-29 21:50:44]     at async Upload.createURIAsync (C:\Users\lizzy\OneDrive - Combined Artistic Production CC\antigravity\scratch\carp-dashboard\functions\node_modules\@google-cloud\storage\build\cjs\src\resumable-upload.js:458:21) {
+[2026-12-29 21:50:44]   config: {
+[2026-12-29 21:50:44]     method: 'POST',
+[2026-12-29 21:50:44]     url: 'https://storage.googleapis.com/upload/storage/v1/b/cb-deliverables.appspot.com/o?name=submissions%2Femail_submission%2F1798573893286_37180.jpg&uploadType=resumable',
+[2026-12-29 21:50:44]     params: {
+[2026-12-29 21:50:44]       name: 'submissions/email_submission/1798573893286_37180.jpg',
+[2026-12-29 21:50:44]       uploadType: 'resumable'
+[2026-12-29 21:50:44]     },
+[2026-12-29 21:50:44]     data: {},
+[2026-12-29 21:50:44]     headers: {
+[2026-12-29 21:50:44]       'User-Agent': 'gcloud-node-storage/7.22.0 google-api-nodejs-client/9.15.1',
+[2026-12-29 21:50:44]       'x-goog-api-client': 'gl-node/24.14.1 gccl/7.22.0-CJS gccl-invocation-id/bbe3e33f-0269-43d3-b372-e74889059681',
+[2026-12-29 21:50:44]       'X-Upload-Content-Type': 'image/jpeg',
+[2026-12-29 21:50:44]       Authorization: '<<REDACTED> - See `errorRedactor` option in `gaxios` for configuration>.',
+[2026-12-29 21:50:44]       'Content-Type': 'application/json'
+[2026-12-29 21:50:44]     },
+[2026-12-29 21:50:44]     validateStatus: [Function (anonymous)],
+[2026-12-29 21:50:44]     paramsSerializer: [Function: paramsSerializer],
+[2026-12-29 21:50:44]     body: '{}',
+[2026-12-29 21:50:44]     responseType: 'unknown',
+[2026-12-29 21:50:44]     errorRedactor: [Function: defaultErrorRedactor]
+[2026-12-29 21:50:44]   },
+[2026-12-29 21:50:44]   response: {
+[2026-12-29 21:50:44]     config: {
+[2026-12-29 21:50:44]       method: 'POST',
+[2026-12-29 21:50:44]       url: 'https://storage.googleapis.com/upload/storage/v1/b/cb-deliverables.appspot.com/o?name=submissions%2Femail_submission%2F1798573893286_37180.jpg&uploadType=resumable',
+[2026-12-29 21:50:44]       params: [Object],
+[2026-12-29 21:50:44]       data: {},
+[2026-12-29 21:50:44]       headers: [Object],
+[2026-12-29 21:50:44]       validateStatus: [Function (anonymous)],
+[2026-12-29 21:50:44]       paramsSerializer: [Function: paramsSerializer],
+[2026-12-29 21:50:44]       body: '{}',
+[2026-12-29 21:50:44]       responseType: 'unknown',
+[2026-12-29 21:50:44]       errorRedactor: [Function: defaultErrorRedactor]
+[2026-12-29 21:50:44]     },
+[2026-12-29 21:50:44]     data: '{\n' +
+[2026-12-29 21:50:44]       '  "error": {\n' +
+[2026-12-29 21:50:44]       '    "code": 404,\n' +
+[2026-12-29 21:50:44]       '    "message": "The specified bucket does not exist.",\n' +
+[2026-12-29 21:50:44]       '    "errors": [\n' +
+[2026-12-29 21:50:44]       '      {\n' +
+[2026-12-29 21:50:44]       '        "message": "The specified bucket does not exist.",\n' +
+[2026-12-29 21:50:44]       '        "domain": "global",\n' +
+[2026-12-29 21:50:44]       '        "reason": "notFound"\n' +
+[2026-12-29 21:50:44]       '      }\n' +
+[2026-12-29 21:50:44]       '    ]\n' +
+[2026-12-29 21:50:44]       '  }\n' +
+[2026-12-29 21:50:44]       '}\n',
+[2026-12-29 21:50:44]     headers: {
+[2026-12-29 21:50:44]       'alt-svc': 'h3=":443"; ma=2592000,h3-29=":443"; ma=2592000',
+[2026-12-29 21:50:44]       'cache-control': 'no-cache, no-store, max-age=0, must-revalidate',
+[2026-12-29 21:50:44]       'content-length': '247',
+[2026-12-29 21:50:44]       'content-type': 'text/html; charset=UTF-8',
+[2026-12-29 21:50:44]       date: 'Tue, 29 Dec 2026 19:51:32 GMT',
+[2026-12-29 21:50:44]       expires: 'Mon, 01 Jan 1990 00:00:00 GMT',
+[2026-12-29 21:50:44]       pragma: 'no-cache',
+[2026-12-29 21:50:44]       server: 'UploadServer',
+[2026-12-29 21:50:44]       vary: 'Origin, X-Origin',
+[2026-12-29 21:50:44]       'x-goog-gcs-base-ts': '1a2c35ba43b',
+[2026-12-29 21:50:44]       'x-guploader-uploadid': 'AEM5jnECUnC6P0nbNEkfMZvVwcEUVPzTB_qPx10t7dNlMXs_euOSqEwX0QawaxAZEb1o7amJ1HY6EYtMkT83W0SsTEsnJFArYYKDtbsM4WSHJw'
+[2026-12-29 21:50:44]     },
+[2026-12-29 21:50:44]     status: 404,
+[2026-12-29 21:50:44]     statusText: 'Not Found',
+[2026-12-29 21:50:44]     request: {
+[2026-12-29 21:50:44]       responseURL: 'https://storage.googleapis.com/upload/storage/v1/b/cb-deliverables.appspot.com/o?name=submissions%2Femail_submission%2F1798573893286_37180.jpg&uploadType=resumable'
+[2026-12-29 21:50:44]     }
+[2026-12-29 21:50:44]   },
+[2026-12-29 21:50:44]   error: undefined,
+[2026-12-29 21:50:44]   status: 404,
+[2026-12-29 21:50:44]   Symbol(gaxios-gaxios-error): '6.7.1'
+[2026-12-29 21:50:44] }
+[2026-12-29 21:50:44] Saved submission successfully to Firestore: submissions/OvCO6IbSYatDXioN6K9z
+[2026-12-29 21:50:44] Marked email as read on Microsoft Graph.
+[2026-12-29 21:50:44] 
+[2026-12-29 21:50:44] Microsoft Graph email import cycle completed successfully.
+[2026-12-29 21:50:44] Changes detected. Syncing...
