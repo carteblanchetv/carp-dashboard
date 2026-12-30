@@ -444,3 +444,54 @@
 [2026-12-30 20:20:44] 
 [2026-12-30 20:20:44] Microsoft Graph email import cycle completed successfully.
 [2026-12-30 20:20:44] Changes detected. Syncing...
+[2026-12-30 20:20:44] [main 596b15f] auto-sync: 2026-12-30 20:21
+[2026-12-30 20:20:44]  1 file changed, 51 insertions(+), 106 deletions(-)
+[2026-12-30 20:20:44] To https://github.com/carteblanchetv/carp-dashboard.git
+[2026-12-30 20:20:44]    57f1d1d..596b15f  main -> main
+[2026-12-30 20:20:44] Sync complete.
+[2026-12-30 20:50:43] Running Microsoft Graph Email Importer...
+[2026-12-30 20:50:43] Starting Graph API Email Importer... Mode: LIVE
+[2026-12-30 20:50:43] Fetching messages from Microsoft Graph...
+[2026-12-30 20:50:43] Found 39 email(s) since 1 May 2026 to check.
+[2026-12-30 20:50:43] Skipping duplicate: "Pretoria East electricity City of Tshwane" from marazelledip@gmail.com <marazelledip@gmail.com> (received: 2026-12-27T19:05:05Z)
+[2026-12-30 20:50:43] Skipping backend spam/quarantine email: "Quarantine Message Notification" from e-Purifier Support <Postmaster@e-Purifier.com>
+[2026-12-30 20:50:43] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-28T10:54:43Z)
+[2026-12-30 20:50:43] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-28T10:54:47Z)
+[2026-12-30 20:50:43] Skipping duplicate: "Story on animal welfare" from Soula Foord <soulafoord406@gmail.com> (received: 2026-12-28T12:04:46Z)
+[2026-12-30 20:50:43] Skipping duplicate: "12-MONTH UNEMPLOYMENT / RETRENCHMENT INSURANCE CLAIM G혀 ALL CREDIT FACILITIES G혀 FNB REF 204014871" from Emile Diamond <emile.giha@gmail.com> (received: 2026-12-28T12:05:54Z)
+[2026-12-30 20:50:43] Skipping duplicate: "I LOVE CY Park Festival Rocked Jack Muller Park" from Nadia Hearn <pressrelease@faselis.com> (received: 2026-12-28T12:47:08Z)
+[2026-12-30 20:50:43] Skipping duplicate: "RE: Article: Don't Google Your Way to a Diagnosis" from Nadia Hearn <pressrelease@faselis.com> (received: 2026-12-28T12:49:05Z)
+[2026-12-30 20:50:43] Skipping duplicate: "RE:  Fairer Side of Festive Shopping: 5 Ways to Make Your Every Purchase Count" from Nadia Hearn <pressrelease@faselis.com> (received: 2026-12-28T12:55:19Z)
+[2026-12-30 20:50:43] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-28T14:56:29Z)
+[2026-12-30 20:50:43] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-28T15:16:39Z)
+[2026-12-30 20:50:43] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-28T17:00:00Z)
+[2026-12-30 20:50:43] Skipping duplicate: "louwrens: Buraq Security ( according to FB) Cruelty to dogs" from louwrens selzer <louwrensselzer@gmail.com> (received: 2026-12-28T19:02:25Z)
+[2026-12-30 20:50:43] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-28T19:49:17Z)
+[2026-12-30 20:50:43] Skipping duplicate: "Re: Automatic reply: Urgent assistance needed" from Jean-Marie De beer <jeanmariedebeer569@gmail.com> (received: 2026-12-28T23:01:34Z)
+[2026-12-30 20:50:43] Skipping duplicate: "URGENT FORMAL COMPLAINT G혀 Excessive Water Billing, Failure to Read Meter and Ongoing Water Supply Interruptions" from Rika Bekker <bekkerrika1@gmail.com> (received: 2026-12-29T05:36:11Z)
+[2026-12-30 20:50:43] Skipping duplicate: "Re: FW: FW: FW: Complaint :Benoni Cas 328/08/2026-poor service from investigating officer-Sgt Zungu" from Kreban Govender <govenderkreban@gmail.com> (received: 2026-12-29T06:01:10Z)
+[2026-12-30 20:50:43] Skipping duplicate: "14 Percheron greenhills" from Rika Bekker <bekkerrika1@gmail.com> (received: 2026-12-29T07:23:48Z)
+[2026-12-30 20:50:43] Skipping backend spam/quarantine email: "Quarantine Message Notification" from e-Purifier Support <Postmaster@e-Purifier.com>
+[2026-12-30 20:50:43] Skipping duplicate: "Milk + Cookies and Cultish Drop New Merch Collab Today" from Nash Chikazunga <nash@arxna.com> (received: 2026-12-29T11:50:18Z)
+[2026-12-30 20:50:43] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-29T13:08:01Z)
+[2026-12-30 20:50:43] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-29T13:22:43Z)
+[2026-12-30 20:50:43] Skipping backend spam/quarantine email: "Quarantine Message Notification" from e-Purifier Support <Postmaster@e-Purifier.com>
+[2026-12-30 20:50:43] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-29T14:06:04Z)
+[2026-12-30 20:50:43] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-29T14:07:00Z)
+[2026-12-30 20:50:43] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-29T17:06:01Z)
+[2026-12-30 20:50:43] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-29T18:30:49Z)
+[2026-12-30 20:50:43] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-29T19:21:33Z)
+[2026-12-30 20:50:43] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-29T19:21:34Z)
+[2026-12-30 20:50:43] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-29T19:21:35Z)
+[2026-12-30 20:50:43] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-29T19:21:42Z)
+[2026-12-30 20:50:43] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-29T19:24:27Z)
+[2026-12-30 20:50:43] Skipping duplicate: "Request for Assistance G혀 Saintly Enterprise" from Christiano Arizan <christianoarizan@gmail.com> (received: 2026-12-29T19:24:49Z)
+[2026-12-30 20:50:43] Skipping duplicate: "Pharmacies in SA not linked open door to abuse by addicts" from Loretta Alberts <lorettabotha@gmail.com> (received: 2026-12-29T19:41:40Z)
+[2026-12-30 20:50:43] Skipping duplicate: "Your 2027 health checklist: 8 Scans worth knowing about" from Nadia Hearn <pressrelease@faselis.com> (received: 2026-12-30T05:32:20Z)
+[2026-12-30 20:50:43] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-30T05:39:22Z)
+[2026-12-30 20:50:43] Skipping duplicate: "Airbnb told a family of six their Bali villa was confirmed, cancelled their booking, and left them outside in the rain" from Jay dengle <wellnessbrotherjay@gmail.com> (received: 2026-12-30T07:42:51Z)
+[2026-12-30 20:50:43] Skipping duplicate: "Carte Blanche Tip Offs" from DSTV Business (No Reply) <noreplymcleads@gmail.com> (received: 2026-12-30T12:22:10Z)
+[2026-12-30 20:50:43] Skipping duplicate: "Why young consumers want to know who makes what they buy" from Nadia Hearn <pressrelease@faselis.com> (received: 2026-12-30T12:56:12Z)
+[2026-12-30 20:50:43] 
+[2026-12-30 20:50:43] Microsoft Graph email import cycle completed successfully.
+[2026-12-30 20:50:43] Changes detected. Syncing...
